@@ -1,0 +1,7 @@
+Reference image: image 1 is a pixel art character sprite sheet from a top-down 16-bit adventure game.
+Make a pixel art props sprite sheet for the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1.
+Layout: an exact grid of 3 rows and 3 columns on a flat plain background, one prop centred in each cell, each prop filling most of its cell, props never touching each other or the cell edges.
+Row 1: a big leafy round oak tree with a visible trunk; a slimmer birch-like tree with a white trunk; a round flowering bush.
+Row 2: a wooden park bench with black iron legs seen from the front at a three-quarter angle; a black old-fashioned Dutch street lamp with a warm glowing lantern; a round stone fountain with a small water jet and blue water.
+Row 3: a classic black Dutch city bicycle parked on its kickstand, seen from the side; a green park litter bin; a wooden signpost with two blank arrow boards.
+Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one or two shades, no blur, no gradients, no 3D. No text or letters anywhere, no grid lines, no shadows on the background.

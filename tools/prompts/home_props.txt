@@ -1,0 +1,7 @@
+Reference image: image 1 is a pixel art character sprite sheet from a top-down 16-bit adventure game.
+Make a pixel art props sprite sheet for the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1.
+Layout: an exact grid of 3 rows and 3 columns on a flat plain background, one prop centred in each cell, filling most of the cell, never touching each other or the cell edges.
+Row 1: a dark green wooden garden gate, closed, set between two short brick gate posts; the same gate swung open; a small red hatchback car parked, seen from the side at a three-quarter top-down angle.
+Row 2: an apple tree full of shiny red apples with a visible trunk; a wooden bakery market cart with a red and white striped awning and loaves and pastries on display; a pair of grey wheelie bins.
+Row 3: a large terracotta planter with colourful flowers; a cheerful garden gnome with a red hat; a bicycle rack with two parked Dutch city bikes, side view.
+Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one or two shades, no blur, no gradients, no 3D. No text or letters anywhere, no grid lines, no shadows on the background.

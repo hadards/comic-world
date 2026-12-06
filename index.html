@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>July's Great Escape</title>
+<meta name="description" content="A retro pixel adventure: the family chases July and a thieving squirrel through town.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="wrap">
+    <canvas id="cv" width="400" height="225"></canvas>
+    <div id="hudBtns">
+      <button type="button" id="bSwap" class="mini">SWAP</button>
+      <button type="button" id="bBag" class="mini">BAG</button>
+      <button type="button" id="bMap" class="mini">MAP</button>
+    </div>
+    <button id="mute" type="button" aria-label="Sound on or off">♪ ON</button>
+    <div id="toast" hidden></div>
+    <div id="card" hidden><h2></h2><p></p></div>
+    <div id="dlg" hidden><div class="pf"></div><div class="tx"><b></b><p></p></div><span class="nx">▼</span></div>
+
+    <section id="bag" class="panel" hidden>
+      <header><h2>Backpack</h2><button type="button" class="close" aria-label="Close">✕</button></header>
+      <ul id="bagList"></ul>
+      <p id="bagHint" class="hint"></p>
+    </section>
+    <section id="map" class="panel" hidden>
+      <header><h2>Town map</h2><button type="button" class="close" aria-label="Close">✕</button></header>
+      <div class="mapbox"><canvas id="mapCv" width="320" height="200"></canvas><div id="mapPins"></div></div>
+    </section>
+    <section id="ending" class="panel end" hidden>
+      <h2>To be continued...</h2>
+      <p class="sub">July is somewhere in the market. So is Einav's whisk.</p>
+      <div class="cast"><img src="assets/portraits/barak_front.webp" alt="Barak"><img src="assets/portraits/eitan_front.webp" alt="Eitan"><div class="think">Market. Obviously.</div><img class="dog" src="assets/portraits/july_front.webp" alt="July"></div>
+      <ul id="eStats"></ul>
+      <div class="row"><button type="button" id="eKeep" class="big">Keep exploring</button><button type="button" id="eNew" class="big alt">New game</button></div>
+    </section>
+    <section id="title" hidden>
+      <h1>July's Great Escape</h1>
+      <p class="tag">A squirrel stole our stuff. July is on the case.</p>
+      <div class="row"><button type="button" id="tContinue" class="big">Continue</button><button type="button" id="tNew" class="big">New game</button></div>
+      <small>Arrows / WASD move · Shift run · Space talk &amp; power · Tab swap · I bag · M map</small>
+    </section>
+    <div id="loading">Loading...</div>
+  </div>
+  <div id="body"><div id="logo">JULY'S GREAT ESCAPE</div></div>
+  <div id="pad"><div class="dpad" id="dpad"><i></i></div><div class="btn" id="bA">A<small>ACTION</small></div><div class="btn" id="bB">B<small>RUN</small></div></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

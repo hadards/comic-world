@@ -1,0 +1,73 @@
+// Boot: load every image, size the screen, wire up input and run the frame loop.
+import { load } from './util.js';
+import { audioOn, toggleMute } from './audio.js';
+import { initInput, on } from './input.js';
+import * as ui from './ui.js';
+import * as game from './game.js';
+
+const $ = id => document.getElementById(id);
+const cv = $('cv');
+const coarse = matchMedia('(pointer: coarse)').matches;
+document.documentElement.classList.toggle('coarse', coarse);
+
+const IMAGES = [
+  'sprites/barak', 'sprites/eitan', 'sprites/einav', 'sprites/hadar', 'sprites/erez', 'sprites/july', 'sprites/squirrel',
+  ...['grandma', 'grandma_wave', 'grandma_dog', 'baker', 'baker_bread', 'cyclist_a', 'cyclist_b', 'goose_walk', 'goose_sit'].map(n => 'sprites/npc/' + n),
+  ...['oak', 'birch', 'bush', 'bench', 'lamp', 'fountain', 'bike', 'bin', 'sign'].map(n => 'props/park/' + n),
+  ...['gate_closed', 'gate_open', 'car', 'apple_tree', 'bakery_cart', 'bins', 'planter', 'gnome', 'bike_rack'].map(n => 'props/home/' + n),
+  'ground/home', 'ground/park', 'scenes/kitchen',
+];
+
+function layout() {
+  const vw = innerWidth, vh = innerHeight, port = coarse && vh > vw;
+  document.documentElement.classList.toggle('port', port);
+  document.documentElement.classList.toggle('land', !port);
+  let w;
+  if (port) w = vw - 16;
+  else w = Math.min(vw - 24, (vh - (coarse ? 16 : 64)) * 16 / 9);
+  const h = w * 9 / 16, dpr = Math.min(3, devicePixelRatio || 1);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  (port ? $('body') : $('app')).appendChild($('pad'));
+}
+
+function start(fromSave) {
+  audioOn();
+  const saved = fromSave && game.loadSave();
+  if (saved) Object.assign(game.S, saved);
+  if (game.S.area === 'kitchen') game.playKitchen();
+  else game.enterArea(game.S.area, { x: saved.x, y: saved.y, dir: saved.dir });
+}
+
+(async () => {
+  layout(); addEventListener('resize', layout);
+  initInput();
+  on.any = audioOn;
+  on.a = () => { if (!$('title').hidden) return ($('tContinue').hidden ? $('tNew') : $('tContinue')).dispatchEvent(new PointerEvent('pointerdown')); game.pressA(); };
+  on.swap = () => game.swap();
+  on.bag = () => { if (!game.isPlaying()) return; if (!$('bag').hidden) return ui.closePanels(); ui.closePanels(); ui.openBag(game.S.inv, game.S.team); };
+  on.map = () => { if (!game.isPlaying()) return; if (!$('map').hidden) return ui.closePanels(); ui.closePanels(); ui.openMap(game.S, id => game.travel(id)); };
+  on.back = () => ui.closePanels();
+  document.querySelectorAll('.close').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ui.closePanels(); }));
+  $('mute').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); $('mute').textContent = toggleMute() ? '♪ OFF' : '♪ ON'; });
+
+  try {
+    const imgs = await Promise.all(IMAGES.map(p => load('assets/' + p + '.png')));
+    IMAGES.forEach((p, i) => { game.IMG[p] = imgs[i]; });
+  } catch (e) { $('loading').textContent = e.message; return; }
+  await document.fonts.load('8px "Press Start 2P"').catch(() => {});
+  $('loading').hidden = true;
+
+  const fresh = game.freshState();
+  Object.keys(fresh).forEach(k => { game.S[k] = fresh[k]; });
+  ui.showTitle(!!game.loadSave(), () => { game.clearSave(); start(false); }, () => start(true));
+
+  window.julyGame = game; // handy for testing from the browser console
+  let last = 0;
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    try { game.update(dt); game.draw(cv); } catch (e) { console.error(e); } // one bad frame must not stop the game
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();

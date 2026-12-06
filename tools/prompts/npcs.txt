@@ -1,0 +1,7 @@
+Reference images: image 1 is a pixel art character sprite sheet from a top-down 16-bit adventure game; image 2 is a drawing of an elderly woman neighbour with her small white fluffy dog.
+Make a pixel art sprite sheet of extra characters for the same game, in exactly the same pixel art style, outline, palette feel, proportions and three-quarter top-down view as image 1.
+Layout: an exact grid of 3 rows and 3 columns on a flat solid plain background, one sprite centred in each cell, never touching each other or the cell edges.
+Row 1: the elderly woman from image 2 (white curly hair, round glasses, pink scarf, plum coat, grey trousers) standing, facing the viewer, hands together, kindly worried expression; the same woman facing the viewer waving one hand; her small white fluffy dog from image 2 sitting, facing the viewer.
+Row 2: a cheerful plump Dutch baker (man, moustache, white baker's hat, white apron over a blue shirt) standing facing the viewer, arms crossed; the same baker facing the viewer holding up a round loaf of bread; an adult Dutch cyclist (woman, yellow rain jacket) riding a black city bicycle to the right, side view, pedals down.
+Row 3: the same cyclist riding to the right, pedals in the other position; a white farmyard goose waddling to the right, side view; the same goose sitting down flat on the grass, three-quarter view, looking grumpy.
+Chibi game proportions like image 1. Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one shade, no blur, no gradients, no 3D. No text, no grid lines.

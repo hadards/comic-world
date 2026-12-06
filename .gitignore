@@ -1,0 +1,9 @@
+# local-only art sources (raw generations, reference drawings, layout sketches)
+art-src/
+# secrets and junk
+.env
+*.env
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
