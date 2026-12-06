@@ -1,5 +1,5 @@
 Reference image: image 1 is a pixel art character sprite sheet from a top-down 16-bit adventure game.
-Make a pixel art sprite sheet of Sir Nibbles, the cheeky villain of the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1.
-Sir Nibbles is a small red-brown squirrel with a huge fluffy tail, a cream belly, a tiny black bandit eye mask and a small brown loot sack slung over his shoulder. Cute and mischievous, never scary.
+Make a pixel art sprite sheet of the Squirrel, the cheeky villain of the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1.
+The Squirrel is a small red-brown squirrel with a huge fluffy tail, a cream belly, a tiny black bandit eye mask and a small brown loot sack slung over his shoulder. Cute and mischievous, never scary.
 Layout: an exact grid of 4 rows and 4 columns on a flat solid plain background. Row 1: running toward the viewer. Row 2: running to the left. Row 3: running to the right. Row 4: running away from the viewer. Each row is a 4-frame run cycle (bounding squirrel gait, tail bouncing). Every frame is the same size, centred in its cell, feet on the same baseline, never touching.
 Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one shade, no blur, no gradients, no 3D. No text, no grid lines.
