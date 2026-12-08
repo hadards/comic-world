@@ -44,6 +44,8 @@ def cut_bg(cell, tol=10, dark=34):
                 bg[ny, nx] = True
                 q.append((ny, nx))
     m = ndimage.binary_fill_holes(~bg)
+    if M[0] > 200 and M[2] > 200 and M[1] < 60:  # magenta seen through gaps (wheel spokes, bench slats) is background too
+        m &= np.abs(cell - M).max(-1) >= 70
     lab, n = ndimage.label(m)
     if n > 1:
         sizes = ndimage.sum(m, lab, range(1, n + 1))

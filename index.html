@@ -21,6 +21,8 @@
     <button id="mute" type="button" aria-label="Sound on or off">♪ ON</button>
     <div id="goal" hidden><b>GOAL</b><span></span></div>
     <div id="toast" hidden></div>
+    <div id="stick" hidden><img alt=""><div><small>NEW STICKER!</small><b></b><span></span></div></div>
+    <div id="hint" hidden><i></i><p></p></div>
     <div id="card" hidden><h2></h2><p></p></div>
     <div id="dlg" hidden><div class="pf"></div><div class="tx"><b></b><p></p></div><span class="nx">▼</span></div>
 
@@ -32,17 +34,27 @@
 
     <section id="bag" class="panel" hidden>
       <header><h2>Backpack</h2><button type="button" class="close" aria-label="Close">✕</button></header>
-      <ul id="bagList"></ul>
-      <p id="bagHint" class="hint"></p>
+      <nav class="tabs"><button type="button" data-tab="items">Items</button><button type="button" data-tab="album">Stickers</button><button type="button" data-tab="hats">Hats</button></nav>
+      <div id="bagBody"></div>
+    </section>
+    <section id="shop" class="panel" hidden>
+      <header><h2>Hat stall</h2><button type="button" class="close" aria-label="Close">✕</button></header>
+      <p id="shopWallet" class="hint"></p>
+      <ul id="shopList"></ul>
     </section>
     <section id="map" class="panel" hidden>
       <header><h2>Town map</h2><button type="button" class="close" aria-label="Close">✕</button></header>
       <div class="mapbox"><canvas id="mapCv" width="320" height="200"></canvas><div id="mapPins"></div></div>
     </section>
     <section id="ending" class="panel end" hidden>
-      <h2>To be continued...</h2>
-      <p class="sub">July is somewhere in the market. So is Einav's game controller.</p>
-      <div class="cast"><img src="assets/portraits/barak_front.webp" alt="Barak"><img src="assets/portraits/eitan_front.webp" alt="Eitan"><div class="think">Market. Obviously.</div><img class="dog" src="assets/portraits/july_front.webp" alt="July"></div>
+      <h2>The End</h2>
+      <p class="sub">July caught the Squirrel... and the whole family made a new friend.</p>
+      <div class="cast">
+        <img src="assets/portraits/eitan_front.webp" alt="Eitan" style="height:100%"><img src="assets/portraits/einav_front.webp" alt="Einav" style="height:94%">
+        <img src="assets/portraits/hadar_front.webp" alt="Hadar" style="height:89%"><img src="assets/portraits/erez_front.webp" alt="Erez" style="height:83%">
+        <img src="assets/portraits/barak_front.webp" alt="Barak" style="height:68%"><div class="think">Told you. Squirrel.</div>
+        <img class="dog" src="assets/portraits/july_front.webp" alt="July" style="height:33%">
+      </div>
       <ul id="eStats"></ul>
       <div class="row"><button type="button" id="eKeep" class="big">Keep exploring</button><button type="button" id="eNew" class="big alt">New game</button></div>
     </section>

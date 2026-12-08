@@ -1,0 +1,7 @@
+Reference image: image 1 is a pixel art props sprite sheet from a top-down 16-bit adventure game.
+Make a new pixel art props sprite sheet for the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1.
+Layout: an exact grid of 3 rows and 3 columns on a flat solid pure magenta (#FF00FF) background, one prop centred in each cell, filling most of the cell, never touching each other or the cell edges.
+Row 1: a long green and white Dutch houseboat with a small cabin, round windows, flower pots on the roof and one short wooden mast with a little flag, seen from the side at a three-quarter top-down angle; a small wooden rowing boat floating, seen from above at an angle; a row of three parked Dutch city bikes leaning against a black railing, side view.
+Row 2: a black iron canal mooring bollard; a long wooden flower box full of red geraniums; a dark green old-fashioned canal street lamp.
+Row 3: a dark green wooden park bench, three-quarter view; a sturdy wooden crate with dark metal corners; a red and white lifebuoy ring hanging on a short wooden post.
+Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one or two shades, no blur, no gradients, no 3D. No text or letters anywhere, no grid lines, no shadows on the background.

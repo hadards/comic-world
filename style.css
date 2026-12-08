@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #comic .nx { display: none; position: absolute; right: 2%; bottom: 3%; font-family: var(--pixel); font-size: max(10px, calc(var(--u) * 1.6)); color: var(--ink); background: var(--gold); border: 2px solid var(--ink); padding: .3em .45em .15em; animation: blink 1s steps(2) infinite; }
 #comic.ready .nx { display: block; }
 
-#toast { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); z-index: 4; max-width: 90%; line-height: 1.6; text-align: center;
+#toast { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); z-index: 4; max-width: 90%; line-height: 1.6; text-align: center;
   font-family: var(--pixel); font-size: clamp(8px, 1.4vw, 13px); background: rgba(26, 16, 48, .85); border: 2px solid var(--gold); color: #fff; padding: 6px 10px; }
 #card { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; align-content: center; gap: 8px; line-height: 1; background: rgba(18, 12, 34, .75); text-align: center; animation: cardin .4s ease-out; }
 #card h2 { margin: 0; font-family: var(--pixel); font-weight: 400; font-size: clamp(10px, 2vw, 18px); color: var(--gold); }
@@ -101,8 +101,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #bagList span { font-size: clamp(13px, 1.9vw, 18px); }
 #bagList .empty { font-size: 18px; }
 .hint { margin: auto 0 0; font-size: clamp(12px, 1.8vw, 16px); color: #6b5a48; }
-.mapbox { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
-#mapCv { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; border: 3px solid var(--ink); max-height: 100%; }
+.mapbox { position: relative; flex: none; margin: 6px auto 0; }
+#mapCv { display: block; width: 100%; height: 100%; image-rendering: pixelated; border: 3px solid var(--ink); }
 #mapPins { position: absolute; inset: 0; }
 .pin { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; background: none; border: 0; padding: 0; line-height: 1.1; }
 .pin b { font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: clamp(12px, 2vw, 20px); background: var(--paper); border: 3px solid var(--ink); padding: 0 6px; white-space: nowrap; }
@@ -198,3 +198,73 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes popin { from { opacity: 0; translate: 0 12px; } }
 .port #comic .skip { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 10px; }
 .port #comic .nx { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }
+
+/* backpack: tabs, family treasures, collections, sticker album and hats */
+.tabs { display: flex; gap: 6px; margin: 6px 0 2px; flex-wrap: wrap; }
+.tabs button { font-family: var(--display); font-size: max(15px, calc(var(--u) * 2)); letter-spacing: 1px; background: #e9dcc0; color: var(--ink); border: 3px solid var(--ink); padding: 2px 14px; }
+.tabs button.on { background: var(--gold); box-shadow: 0 3px 0 var(--ink); }
+#bagBody h3 { margin: 8px 0 4px; font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: max(16px, calc(var(--u) * 2.1)); }
+#bagBody h3 em { font-style: normal; font-family: var(--pixel); font-size: .5em; color: #6b5a48; margin-left: 6px; }
+.treasures, .counts, .items, .album, .hats, #shopList { list-style: none; margin: 0; padding: 0; }
+.treasures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.treasures li { background: #fff; border: 3px solid var(--ink); display: grid; justify-items: center; padding: 6px 2px; box-shadow: 3px 3px 0 var(--gold); }
+.treasures .off { background: #d8cfc0; box-shadow: none; }
+.treasures img { height: 34px; image-rendering: pixelated; }
+.treasures i, .album i { font-style: normal; font-family: var(--display); font-size: 28px; color: #9a8c78; line-height: 34px; }
+.treasures small { font-size: 13px; }
+.counts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.counts li { flex: 1 1 120px; display: flex; align-items: center; gap: 6px; background: #fff; border: 3px solid var(--ink); padding: 4px 8px; }
+.counts img { height: 20px; image-rendering: pixelated; }
+.counts b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+.counts span { font-size: 13px; color: #6b5a48; }
+.items { display: grid; gap: 6px; }
+.items li { display: flex; gap: 10px; align-items: center; background: #fff; border: 3px solid var(--ink); padding: 6px 10px; }
+.items img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
+.items b { display: block; font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: 18px; }
+.items span { font-size: 14px; }
+.items .empty { font-size: 16px; }
+.album, .hats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; padding-bottom: 4px; }
+.album li { background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 8px 6px; display: grid; justify-items: center; align-content: start; text-align: center; gap: 2px; box-shadow: 3px 3px 0 var(--ink); }
+.album li:nth-child(odd) { transform: rotate(-1.5deg); }
+.album li:nth-child(even) { transform: rotate(1.2deg); }
+.album .off { background: #e9e1d2; box-shadow: none; }
+.album img { height: 40px; max-width: 64px; object-fit: contain; image-rendering: pixelated; }
+.album b, .hats b { font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: 16px; }
+.album span, .hats span { font-size: 12px; color: #6b5a48; line-height: 1.2; }
+.hats li { display: grid; }
+.hats button, .hats .off { display: grid; justify-items: center; align-content: start; text-align: center; gap: 2px; background: #fff; border: 3px solid var(--ink); padding: 8px 6px; color: var(--ink); }
+.hats button:active { background: var(--gold); }
+.hats .off { background: #e9e1d2; }
+.hats .off img { opacity: .45; }
+.hats img { height: 28px; image-rendering: pixelated; }
+
+/* the hat stall */
+#shopList { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; margin-top: 6px; }
+#shopList li { display: grid; justify-items: center; gap: 4px; background: #fff; border: 3px solid var(--ink); padding: 8px 6px; text-align: center; }
+#shopList li > img { height: 30px; image-rendering: pixelated; }
+#shopList b { font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: 17px; }
+#shopList button { font-family: var(--display); font-size: 17px; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); padding: 0 12px; display: flex; align-items: center; gap: 5px; }
+#shopList button img { height: 10px; image-rendering: pixelated; }
+#shopList button:disabled { background: #d8cfc0; color: #8a7c68; box-shadow: none; cursor: default; }
+#shopWallet { margin: 4px 0 0; }
+#shopWallet b { font-family: var(--display); font-size: 1.3em; color: var(--ink); }
+
+/* a new sticker pops in at the top */
+#stick { position: absolute; left: 50%; top: 4%; z-index: 9; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: 86%; line-height: 1.15; pointer-events: none;
+  background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 6px 14px 6px 8px; }
+#stick.in { animation: stickin .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes stickin { from { transform: translateX(-50%) scale(.3) rotate(-12deg); opacity: 0; } }
+#stick img { height: 40px; max-width: 56px; object-fit: contain; image-rendering: pixelated; }
+#stick small { display: block; font-family: var(--pixel); font-size: 8px; color: var(--shell); }
+#stick b { display: block; font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: max(16px, calc(var(--u) * 2.2)); }
+#stick span { font-size: 13px; color: #6b5a48; }
+
+/* July's hint: her face and a thought, top right */
+#hint { position: absolute; right: 1.6%; top: 15%; z-index: 4; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 4px; max-width: 48%; pointer-events: none; animation: hintin .4s ease-out; }
+@keyframes hintin { from { opacity: 0; transform: translateY(-10px); } }
+#hint i { flex: 0 0 auto; width: max(38px, calc(var(--u) * 6.5)); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: #ffe9a8 url("assets/portraits/july_front.webp") 50% 2% / 125% no-repeat; box-shadow: 2px 2px 0 var(--ink); }
+#hint p { margin: calc(var(--u) * 1.5) 0 0; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 20px; padding: 5px 12px; font-size: max(12px, calc(var(--u) * 1.75)); font-style: italic; line-height: 1.2; box-shadow: 2px 2px 0 var(--ink); }
+.port #hint { top: 3%; }
+.end .cast { gap: 2px; }
+.port .panel { position: fixed; inset: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; } /* upright phone: panels use the whole screen */
+.panelopen #pad { display: none !important; }

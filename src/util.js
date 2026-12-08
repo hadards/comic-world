@@ -34,9 +34,21 @@ export function hudText(g, t, x, y, col) {
   g.fillStyle = INK; g.fillText(t, x + 1, y + 1); g.fillStyle = col; g.fillText(t, x, y);
 }
 
-// small pixel icons drawn in code (items, HUD)
-const IK = { X: INK, w: '#fff6dc', r: '#e8343c', R: '#a51c26', g: '#3f9b43', b: '#c98a45', B: '#8a5426', s: '#9fd8ff', S: '#5a6378', k: '#3a3a44', y: '#ffd23f', o: '#f2f2f2' };
+// small pixel icons drawn in code (items, HUD, hats)
+const IK = { X: INK, w: '#fff6dc', r: '#e8343c', R: '#a51c26', g: '#3f9b43', b: '#c98a45', B: '#8a5426', s: '#9fd8ff', S: '#5a6378', k: '#3a3a44', y: '#ffd23f', o: '#f2f2f2',
+  G: '#c98a1e', p: '#ff9ec4', P: '#8a4fd0', u: '#3a6bd0', n: '#5c3a1e', c: '#ffe7b0', O: '#f28a2e', e: '#c8ccd6' };
 export const ICON = {
+  acorn: patSprite(['...X...', '..XnX..', '.XBBBX.', 'XBnBnBX', 'XXXXXXX', 'XyyyyGX', 'XywyyGX', '.XyyGX.', '..XGX..', '...X...'], IK),
+  coin: patSprite(['.XXXXX.', 'XyyyyGX', 'XywyyGX', 'XyyGyGX', 'XyyyyGX', 'XGGGGGX', '.XXXXX.'], IK),
+  fish: patSprite(['...XXXXX...X', '..XsssssX.XX', '.XksssssSXsX', 'XssssssssSX.', '.XsssssssXsX', '..XSSSSSX.XX', '...XXXXX...X'], IK),
+  crate: patSprite(['XXXXXXXXX', 'XbbBbBbbX', 'XbXbbbXbX', 'XBbXbXbBX', 'XbbbXbbbX', 'XBbXbXbBX', 'XbXbbbXbX', 'XbbBbBbbX', 'XXXXXXXXX'], IK),
+  pancake: patSprite(['..XXXXX..', '.XcccccX.', 'XcyccyccX', 'XbcccccbX', '.XXXXXXX.'], IK),
+  phone: patSprite(['XXXXX', 'XsssX', 'XswsX', 'XsssX', 'XsssX', 'XXXXX', 'XkokX', 'XXXXX'], IK),
+  star: patSprite(['...X...', '..XyX..', 'XXXyXXX', 'XyyyyyX', '.XyyyX.', 'XyXXXyX', 'XX...XX'], IK),
+  catpaw: patSprite(['.O.O.', 'O...O', '.OOO.', '.OOO.'], IK),
+  sqpaw: patSprite(['n.n', '.n.'], IK),
+  feather: patSprite(['...X', '..Xk', '.XkX', 'XkX.', 'kX..'], IK),
+  hat_party: patSprite(['...y...', '...X...', '..XrX..', '..XyX..', '.XrrrX.', '.XyyyX.', 'XrrrrrX', 'XXXXXXX'], IK),
   bone: patSprite(['XX...XX', 'XwXXXwX', 'XwwwwwX', 'XwXXXwX', 'XX...XX'], IK),
   heart: patSprite(['.XX.XX.', 'XrrXrrX', 'XrrrrrX', '.XrrrX.', '..XrX..', '...X...'], IK),
   heartOff: patSprite(['.XX.XX.', 'XSSXSSX', 'XSSSSSX', '.XSSSX.', '..XSX..', '...X...'], IK),
@@ -49,8 +61,28 @@ export const ICON = {
   headphones: patSprite(['..XXXXX..', '.X.....X.', 'X.......X', 'X.......X', 'XkX...XkX', 'XkX...XkX', '.X.....X.'], IK),
   paw: patSprite(['.y.y.', 'y...y', '.yyy.', '.yyy.'], IK),
 };
+// hats sit on top of the head (shades sit on the eyes); drawn mirrored when facing left
+export const HAT = {
+  party: ICON.hat_party,
+  cap: patSprite(['..XXXXX....', '.XuuuuuX...', 'XuuwuuuuX..', 'XuuuuuuuXXX', 'XXXXXXXXXXX'], IK),
+  shades: patSprite(['XXXXXXXXXXX', 'XkskXXXkskX', '.XXX...XXX.'], IK),
+  flower: patSprite(['.p.y.p.y.p.', 'pyppypyppyp', '.g.g.g.g.g.'], IK),
+  chef: patSprite(['.XXX.XXX.', 'XwwwXwwwX', 'XwwwwwwwX', 'XwwwwwwwX', '.XwwwwwX.', '.XwwwwwX.', '.XXXXXXX.'], IK),
+  pirate: patSprite(['....XXXXX....', '..XXkkkkkXX..', '.XkkkkwkkkkX.', 'XkkkkwwwkkkkX', 'XXXXXXXXXXXXX'], IK),
+  cowboy: patSprite(['....XXXXXXX....', '...XbbbbbbbX...', '...XbBBBBBbX...', 'XXXXbbbbbbbXXXX', 'XbbbbbbbbbbbbbX', '.XXXXXXXXXXXXX.'], IK),
+  bunny: patSprite(['.XX...XX.', 'XwpX.XpwX', 'XwpX.XpwX', 'XwpX.XpwX', '.XwX.XwX.', '.XwX.XwX.', '..X...X..'], IK),
+  tophat: patSprite(['.XXXXXXX.', '.XkkkkkX.', '.XkkkkkX.', '.XkkkkkX.', '.XrrrrrX.', 'XXXXXXXXX'], IK),
+  crown: patSprite(['X..X.X..X', 'XyXyXyXyX', 'XyyyyyyyX', 'XyuyryuyX', 'XGGGGGGGX', 'XXXXXXXXX'], IK),
+  viking: patSprite(['X...........X', 'Xw.........wX', '.XwXXXXXXXwX.', '..XeeeeeeeX..', '.XeeeeeeeeeX.', '.XbbbbbbbbbX.', '.XXXXXXXXXXX.'], IK),
+  acorn: patSprite(['....X....', '...XnX...', '.XXyyyXX.', 'XyGyGyGyX', 'XGyGyGyGX', 'XXXXXXXXX'], IK),
+};
 export const ITEMS = {
   apple: { name: 'Apple', icon: 'apple', text: 'Shiny and red. Fell off the tree when Barak kicked it. Somebody hungry might want it.' },
   bread: { name: 'Apple bread', icon: 'bread', text: 'A warm loaf from the baker. Smells amazing. Geese love bread.' },
   magnifier: { name: "Eitan's magnifying glass", icon: 'magnifier', text: 'Eitan will want this back. He gets twitchy without it.' },
+  coin: { name: 'Shiny coin', icon: 'coin', text: 'A thank-you from the fruit seller. Exactly enough for one fresh fish.' },
+  fish: { name: 'Fresh fish', icon: 'fish', text: 'Smells like the canal. Cats go crazy for it.' },
+  controller: { name: "Einav's game controller", icon: 'controller', text: 'Level 99 is waiting. Einav checks it is still there every few minutes.' },
+  headphones: { name: "Erez's headphones", icon: 'headphones', text: 'Slightly crow-scented. Erez does not care.' },
+  laptop: { name: "Hadar's laptop", icon: 'laptop', text: 'Survived a squirrel, a robot and a crow. Still has 12% battery.' },
 };

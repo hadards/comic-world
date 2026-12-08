@@ -1,19 +1,21 @@
-// HTML overlays on top of the game canvas: dialogue box, the opening comic, goal tag, toasts, chapter cards, backpack, town map, title and ending.
-import { SPEAKERS, PLACES } from './data.js';
-import { ITEMS, ICON, INK } from './util.js';
+// HTML overlays on top of the game canvas: dialogue box, comic scenes, goal tag, July's hints, sticker pop-ups, toasts,
+// chapter cards, the backpack (items, sticker album, hats), the hat stall, the town map, title and ending.
+import { SPEAKERS, PLACES, AREAS, STICKERS, HATS, TREASURES } from './data.js';
+import { ITEMS, ICON, HAT, INK } from './util.js';
 import { SFX } from './audio.js';
+import { S, acornCount, ACORNS_TOTAL, wearHat, buyHat } from './game.js';
 
 const $ = id => document.getElementById(id);
 const dlg = $('dlg'), dlgP = dlg.querySelector('p'), dlgB = dlg.querySelector('b'), dlgPf = dlg.querySelector('.pf');
 
 /* ---------- dialogue ---------- */
-let queue = [], cur = null, shown = 0, resolveSay = null;
+let queue = [], cur = null, shown = 0, waiting = [];
 export function say(lines) {
-  return new Promise(res => { queue.push(...lines); resolveSay = res; if (!cur) next(); });
+  return new Promise(res => { queue.push(...lines); waiting.push(res); if (!cur) next(); });
 }
 function next() {
   cur = queue.shift();
-  if (!cur) { dlg.hidden = true; const r = resolveSay; resolveSay = null; r && r(); return; }
+  if (!cur) { dlg.hidden = true; const w = waiting; waiting = []; w.forEach(r => r()); return; }
   const s = SPEAKERS[cur.who];
   shown = 0; dlg.hidden = false;
   dlg.classList.toggle('thought', !!s.thought);
@@ -113,52 +115,116 @@ export function tick(dt) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').hidden = true; }
 }
 
-/* ---------- panels ---------- */
-const iconURL = {};
-function icon(id) { if (!iconURL[id]) { const s = ICON[id], c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); iconURL[id] = c.toDataURL(); } return iconURL[id]; }
-export const panelOpen = () => !$('bag').hidden || !$('map').hidden || !$('ending').hidden || !$('title').hidden;
-export function closePanels() { $('bag').hidden = true; $('map').hidden = true; }
+/* ---------- July's hint bubble and sticker pop-ups ---------- */
+let hintTimer = 0;
+export function hint(text) {
+  const h = $('hint'); h.querySelector('p').textContent = text; h.hidden = false; SFX.blip();
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => { h.hidden = true; }, 7000);
+}
+const pops = [];
+export function stickerPop(st) {
+  if (!st) return;
+  pops.push(st); if (pops.length === 1) showPop();
+}
+function showPop() {
+  const st = pops[0], el = $('stick'); if (!st) return;
+  el.querySelector('img').src = stickerSrc(st); el.querySelector('b').textContent = st.name; el.querySelector('span').textContent = st.text;
+  el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  setTimeout(() => { el.hidden = true; pops.shift(); setTimeout(showPop, 200); }, 2800);
+}
 
-export function openBag(inv, team) {
-  const list = $('bagList'); list.innerHTML = '';
-  if (!inv.length) list.innerHTML = '<li class="empty">Nothing yet. Things you pick up land here.</li>';
-  for (const id of inv) {
-    const it = ITEMS[id], li = document.createElement('li');
-    li.innerHTML = `<img alt="" src="${icon(it.icon)}"><div><b>${it.name}</b><span>${it.text}</span></div>`;
-    list.appendChild(li);
+/* ---------- panels ---------- */
+const urls = {};
+function icon(key, canvas = ICON[key]) { if (!urls[key]) { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); urls[key] = c.toDataURL(); } return urls[key]; }
+const hatSrc = id => icon('hat:' + id, HAT[id]);
+const stickerSrc = st => st.src ? 'assets/' + st.src + '.png' : icon(st.ic);
+const NAMES = { barak: 'Barak', eitan: 'Eitan', einav: 'Einav', erez: 'Erez', hadar: 'Hadar' };
+export const panelOpen = () => !$('bag').hidden || !$('map').hidden || !$('shop').hidden || !$('ending').hidden || !$('title').hidden;
+export function closePanels() { $('bag').hidden = true; $('map').hidden = true; $('shop').hidden = true; }
+
+let bagTab = 'items';
+export function openBag(tab = bagTab) {
+  bagTab = tab;
+  document.querySelectorAll('#bag .tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const body = $('bagBody'), secrets = Object.values(S.got).reduce((n, a) => n + a.filter(i => i >= 100 && i < 200).length, 0);
+  if (tab === 'items') {
+    const treasures = TREASURES.map(t => S.treasures.includes(t.id)
+      ? `<li><img alt="" src="${icon(ITEMS[t.id].icon)}"><small>${t.who}</small></li>` : `<li class="off"><i>?</i><small>${t.who}</small></li>`).join('');
+    const inv = S.inv.length ? S.inv.map(id => `<li><img alt="" src="${icon(ITEMS[id].icon)}"><div><b>${ITEMS[id].name}</b><span>${ITEMS[id].text}</span></div></li>`).join('')
+      : '<li class="empty">Nothing right now. Things you pick up land here.</li>';
+    body.innerHTML = `<h3>Family treasures <em>${S.treasures.length} / 4</em></h3><ul class="treasures">${treasures}</ul>
+      <ul class="counts"><li><img alt="" src="${icon('bone')}"><b>${S.bones}</b><span>bones to spend</span></li>
+        <li><img alt="" src="${icon('acorn')}"><b>${acornCount()} / ${ACORNS_TOTAL}</b><span>golden acorns</span></li>
+        <li><img alt="" src="${icon('paw')}"><b>${secrets}</b><span>secret bones</span></li></ul>
+      <h3>In the backpack</h3><ul class="items">${inv}</ul>
+      <p class="hint">Items get used by themselves when you talk to the right person.${S.team.length > 1 ? ' SWAP changes who you play: everyone has a power.' : ''}</p>`;
+  } else if (tab === 'album') {
+    body.innerHTML = `<h3>Sticker album <em>${S.stickers.length} / ${STICKERS.length}</em></h3><ul class="album">${STICKERS.map(st => S.stickers.includes(st.id)
+      ? `<li><img alt="" src="${stickerSrc(st)}"><b>${st.name}</b><span>${st.text}</span></li>` : `<li class="off"><i>?</i><b>???</b><span>${st.text}</span></li>`).join('')}</ul>`;
+  } else {
+    body.innerHTML = `<h3>Hats <em>${S.hats.length} / ${HATS.length}</em></h3><p class="hint">Tap a hat to put it on ${NAMES[S.lead]} (SWAP to dress someone else).</p>
+      <ul class="hats">${HATS.map(h => {
+        const own = S.hats.includes(h.id), on = Object.keys(S.wear).filter(k => S.wear[k] === h.id).map(k => NAMES[k]).join(', ');
+        return own ? `<li><button type="button" data-hat="${h.id}"><img alt="" src="${hatSrc(h.id)}"><b>${h.name}</b><span>${on ? 'Worn by ' + on : 'Tap to wear'}</span></button></li>`
+          : `<li class="off"><img alt="" src="${hatSrc(h.id)}"><b>${h.name}</b><span>${h.price ? h.price + ' bones at the market hat stall' : h.how}</span></li>`;
+      }).join('')}</ul>`;
+    body.querySelectorAll('[data-hat]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); wearHat(b.dataset.hat); openBag('hats'); }));
   }
-  $('bagHint').textContent = 'Items get used by themselves when you talk to the right person.' + (team.length > 1 ? ' Press SWAP to change who you play.' : '');
   $('bag').hidden = false;
 }
+document.querySelectorAll('#bag .tabs button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); SFX.blip(); openBag(b.dataset.tab); }));
+
+export function openShop() {
+  const list = $('shopList');
+  $('shopWallet').innerHTML = `You have <b>${S.bones}</b> bones. Hats go on ${NAMES[S.lead]}; SWAP first to dress someone else.`;
+  list.innerHTML = HATS.filter(h => h.price).map(h => {
+    const own = S.hats.includes(h.id), can = S.bones >= h.price;
+    return `<li><img alt="" src="${hatSrc(h.id)}"><b>${h.name}</b><button type="button" data-buy="${h.id}" ${own || !can ? 'disabled' : ''}>${own ? 'Owned' : `<img alt="" src="${icon('bone')}"> ${h.price}`}</button></li>`;
+  }).join('');
+  list.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (b.disabled) return;
+    const h = HATS.find(x => x.id === b.dataset.buy); if (buyHat(h.id)) { toast(`New hat: ${h.name}! ${NAMES[S.lead]} is wearing it.`, 3); openShop(); }
+  }));
+  $('shop').hidden = false;
+}
+
 export function openMap(state, onPick) {
   const cv = $('mapCv'), g = cv.getContext('2d'), Wm = 320, Hm = 200;
   g.imageSmoothingEnabled = false;
-  drawTownMap(g, Wm, Hm);
+  drawTownMap(g, Wm, Hm, state);
   const box = $('mapPins'); box.innerHTML = '';
   for (const p of PLACES) {
-    const open = state.visited.includes(p.id), here = state.area === p.id;
+    const open = state.visited.includes(p.id), here = state.area === p.id, all = (AREAS[p.id].acorns || []).length;
+    const found = (state.got[p.id] || []).filter(i => i >= 200).length;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pin' + (open ? '' : ' locked') + (here ? ' here' : '');
     b.style.left = (p.x / Wm * 100) + '%'; b.style.top = (p.y / Hm * 100) + '%';
-    b.innerHTML = `<b>${p.name}</b><em>${here ? 'You are here' : open ? 'Go' : (p.lock || 'Locked')}</em>`;
+    const acorns = all && open ? ` · <img alt="golden acorns" src="${icon('acorn')}">${found}/${all}` : '';
+    b.innerHTML = `<b>${open ? p.name : '???'}</b><em>${here ? 'You are here' : open ? 'Go' : 'Not yet'}${acorns}</em>`;
     if (open && !here) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closePanels(); onPick(p.id); });
     box.appendChild(b);
   }
   $('map').hidden = false;
+  const m = $('map'), cs = getComputedStyle(m), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 20, frame = m.querySelector('.mapbox');
+  const k = Math.min((m.clientWidth - parseFloat(cs.paddingLeft) * 2 - 6) / Wm, (m.clientHeight - m.querySelector('header').offsetHeight - pad) / Hm);
+  frame.style.width = Wm * k + 'px'; frame.style.height = Hm * k + 'px'; // the whole map fits, pins stay on their places
 }
-function drawTownMap(g, W, H) {
+function drawTownMap(g, W, H, state) {
   let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const Rr = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
   const disc = (cx, cy, rd, c) => { g.fillStyle = c; for (let y = -rd; y <= rd; y++) { const hw = Math.floor(Math.sqrt(rd * rd - y * y)); g.fillRect(cx - hw, cy + y, hw * 2 + 1, 1); } };
   Rr(0, 0, W, H, '#6cbf4a'); for (let i = 0; i < 1400; i++) Rr(r() * W, r() * H, 1, 1, r() < .5 ? '#5aa83c' : '#82d35e');
-  for (let x = 180; x < W; x++) { const y = 160 + Math.round(Math.sin(x / 18) * 4); Rr(x, y, 1, 22, '#3b7dd8'); Rr(x, y, 1, 2, '#6aa8f0'); }
-  const road = (x1, y1, x2, y2) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); for (const [c, w] of [['#a88d55', 9], ['#e3cc95', 7]]) for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; Rr(x - w / 2, y - w / 2, w, w, c); } };
-  road(52, 110, 160, 110); road(160, 110, 268, 110); road(160, 110, 160, 40); road(60, 110, 60, 170); road(268, 110, 268, 170);
-  for (let i = 0; i < 4; i++) { Rr(136 + i * 14, 92, 12, 12, INK); Rr(137 + i * 14, 96, 10, 7, '#a14a36'); Rr(137 + i * 14, 93, 10, 3, '#c8502e'); }
-  [[30, 86, 8], [46, 120, 7], [74, 84, 7]].forEach(([x, y, d]) => { disc(x, y, d + 1, INK); disc(x, y, d, '#2f7d32'); disc(x - 2, y - 2, d - 4, '#4aa04a'); });
-  disc(56, 98, 6, '#3b7dd8');
-  [[250, 96, '#c8324a'], [272, 92, '#2f8fd8']].forEach(([x, y, c]) => { Rr(x - 1, y - 1, 20, 14, INK); for (let i = 0; i < 6; i++) Rr(x + i * 3, y, 3, 6, i % 2 ? '#fff' : c); Rr(x, y + 6, 18, 6, '#8c5a3c'); });
-  Rr(134, 18, 52, 26, INK); Rr(135, 19, 50, 24, '#8e9aaf'); for (let y = 22; y < 40; y += 6) for (let x = 138; x < 182; x += 7) Rr(x, y, 5, 4, '#9fd8ff');
-  disc(60, 170, 16, INK); disc(60, 170, 15, '#2a6a28'); disc(55, 165, 8, '#3f8f3a');
+  Rr(186, 58, W - 186, 9, '#3b7dd8'); Rr(186, 58, W - 186, 2, '#6aa8f0'); Rr(292, 0, 9, H, '#3b7dd8'); Rr(292, 0, 2, H, '#6aa8f0'); // the canals
+  const road = (x1, y1, x2, y2, c2 = '#e3cc95') => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); for (const [c, w] of [['#a88d55', 9], [c2, 7]]) for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; Rr(x - w / 2, y - w / 2, w, w, c); } };
+  road(44, 112, 132, 112); road(132, 112, 132, 40); road(132, 40, 244, 40); road(244, 40, 244, 132); road(132, 112, 132, 172, state.flags.branchMoved ? '#e3cc95' : '#cdb587');
+  Rr(239, 54, 11, 16, '#b07a46'); // a bridge over the canal
+  if (!state.flags.branchMoved) { Rr(122, 140, 20, 5, INK); Rr(123, 141, 18, 3, '#8a5426'); } // the fallen branch
+  for (let i = 0; i < 4; i++) { Rr(16 + i * 14, 92, 12, 12, INK); Rr(17 + i * 14, 96, 10, 7, '#a14a36'); Rr(17 + i * 14, 93, 10, 3, '#c8502e'); } // home street
+  [[110, 96, 8], [154, 92, 7], [112, 128, 7]].forEach(([x, y, d]) => { disc(x, y, d + 1, INK); disc(x, y, d, '#2f7d32'); disc(x - 2, y - 2, d - 4, '#4aa04a'); }); // the park
+  disc(152, 126, 6, '#3b7dd8');
+  [[104, 22, '#c8324a'], [126, 18, '#f2c230'], [148, 22, '#2f8fd8']].forEach(([x, y, c]) => { Rr(x - 1, y - 1, 20, 14, INK); for (let i = 0; i < 6; i++) Rr(x + i * 3, y, 3, 6, i % 2 ? '#fff' : c); Rr(x, y + 6, 18, 6, '#8c5a3c'); }); // market stalls
+  [['#a14a36', 214], ['#2f6f52', 228], ['#e0d6c0', 242], ['#6a4a8a', 256]].forEach(([c, x]) => { Rr(x, 14, 13, 26, INK); Rr(x + 1, 15, 11, 24, c); Rr(x + 4, 18, 2, 3, '#9fd8ff'); Rr(x + 7, 18, 2, 3, '#9fd8ff'); }); // canal houses
+  Rr(222, 140, 52, 24, INK); Rr(223, 141, 50, 22, '#8e9aaf'); for (let y = 144; y < 160; y += 6) for (let x = 226; x < 270; x += 7) Rr(x, y, 5, 4, '#9fd8ff'); // tech campus
+  disc(132, 184, 14, INK); disc(132, 184, 13, '#2a6a28'); disc(128, 180, 7, '#3f8f3a'); Rr(130, 192, 4, 6, '#6a4422'); // the big oak
 }
 
 /* ---------- title + ending ---------- */
@@ -169,7 +235,7 @@ export function showTitle(hasSave, onNew, onContinue) {
   $('tNew').onpointerdown = go(onNew); $('tContinue').onpointerdown = go(onContinue);
 }
 export function showEnding(stats, onKeep, onNew) {
-  const e = $('ending'); e.hidden = false;
+  const e = $('ending'); e.hidden = false; SFX.join();
   $('eStats').innerHTML = stats.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');
   $('eKeep').onpointerdown = ev => { ev.preventDefault(); e.hidden = true; onKeep(); };
   $('eNew').onpointerdown = ev => { ev.preventDefault(); e.hidden = true; onNew(); };

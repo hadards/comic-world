@@ -1,0 +1,7 @@
+Reference image: image 1 is a pixel art props sprite sheet from a top-down 16-bit adventure game.
+Make a new pixel art props sprite sheet for the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1, for a modern technology campus.
+Layout: an exact grid of 3 rows and 4 columns on a flat solid pure magenta (#FF00FF) background, one prop centred in each cell, filling most of the cell, never touching each other or the cell edges.
+Row 1: a wide sleek sliding security gate made of dark metal bars, closed; the same gate slid open (a short post with the folded gate panel beside it); a tall standing digital screen on two legs showing a colourful abstract pattern (no text); two electric kick scooters parked side by side.
+Row 2: a modern wooden bench with a built-in planter; a small round lawn sprinkler head; a "solar tree": a slim metal pole with leaf-shaped solar panels; a white robot charging pad on the ground with a small glowing post.
+Row 3: a square concrete planter with a small tree; a short metal post with a glowing number keypad; a grey metal control box on a post with a little antenna and a green light; a set of three coloured recycling bins.
+Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one or two shades, no blur, no gradients, no 3D. No text, numbers, logos or letters anywhere, no grid lines, no shadows on the background.

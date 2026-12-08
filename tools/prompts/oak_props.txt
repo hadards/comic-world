@@ -1,0 +1,7 @@
+Reference image: image 1 is a pixel art props sprite sheet from a top-down 16-bit adventure game.
+Make a new pixel art props sprite sheet for the same game, in exactly the same pixel art style, outline, palette feel and three-quarter top-down view as image 1, for a meadow with a giant oak at sunset.
+Layout: an exact grid of 3 rows and 3 columns on a flat solid pure magenta (#FF00FF) background, one prop centred in each cell, filling most of the cell, never touching each other or the cell edges.
+Row 1: a huge fallen tree branch lying across the ground, thick and gnarled, with twigs and a few green leaves, much wider than tall; a mossy old tree stump; a ring of red-capped, white-spotted mushrooms.
+Row 2: a big crow's nest made of twigs, full of glittering shiny trinkets (keys, coins, a spoon, buttons, a ring); a green metal garden sprinkler control box on a short post with a big red button; a big mossy grey boulder.
+Row 3: a lush green fern; a small round bush with orange autumn leaves; a pile of golden fallen leaves.
+Real pixel art: chunky square pixels, clean dark outline, limited palette, flat colours with one or two shades, no blur, no gradients, no 3D. No text or letters anywhere, no grid lines, no shadows on the background.

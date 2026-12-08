@@ -1,6 +1,6 @@
 # July's Great Escape 🐶
 
-A retro pixel adventure starring our family. A masked squirrel raids the kitchen and steals everyone's favourite thing, July chases him out of the garden gate, and the family has to catch up: solve puzzles, recruit each other, and follow July's paw prints across town.
+A retro pixel adventure starring our family. A masked squirrel raids the kitchen and steals everyone's favourite thing, July chases it out of the garden gate, and the family has to catch up: solve puzzles, recruit each other, collect golden acorns and stickers, and follow July's paw prints across town before sunset.
 
 Plain JavaScript (ES modules) on a 2D canvas, no build step. It runs as static files.
 
@@ -11,31 +11,48 @@ python -m http.server 8080   # then open http://localhost:8080
 ```
 
 **Keyboard:** arrows / WASD move · Shift run · Space or E talk / use power · Tab or Q swap character · I backpack · M town map · Esc close
-**Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right. Held sideways, the game fills the screen edge to edge. Held upright, it turns into a handheld console with SWAP / BAG / MAP under the screen, and the opening comic stacks its speech bubbles under the pictures. Add `?touch` to the address to preview the phone layout on a computer.
+**Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right. Held sideways, the game fills the screen edge to edge. Held upright, it turns into a handheld console with SWAP / BAG / MAP under the screen, and the comic scenes stack their speech bubbles under the pictures. Add `?touch` to the address to preview the phone layout on a computer.
 
-## Story so far (round 1)
-- **Chapter 0, the Kitchen:** the heist, told as a 4-panel comic in our own drawing style.
-- **Chapter 1, Home Street:** Barak alone. Help the neighbour get her dog out of her jammed garden, and dodge the bike lane.
-- **Chapter 2, the Park:** apple tree → baker → bread → goose → Eitan's magnifying glass. Eitan joins and can see July's paw prints and hidden bones.
+## The story (one Saturday, morning to sunset)
+| Chapter | Place | What happens | Who joins | Power |
+|---|---|---|---|---|
+| 0 | The kitchen | The heist, as a 4-panel comic | | |
+| 1 | Home Street | Free the neighbour's dog, dodge the bike lane | Barak | **KICK** his football at things |
+| 2 | The Park | Apple tree → baker → bread → goose → magnifying glass | Eitan | **LOOK**: paw prints, secret bones, hidden acorns |
+| 3 | The Market | Runaway apples, a cat on the cheese stall, a pigeon on the clock | Einav | **SNACK**: a mini pancake that animals can't resist |
+| 4 | The Canals | The Crow robs the Squirrel; ducks, a broken jetty, a houseboat mast | Erez | **BUILD**: crates that bridge small gaps in the water |
+| 5 | Tech Campus | A locked gate, sprinklers, robot mowers and a delivery robot with the laptop... and the Crow again | Hadar | **HACK** gadgets with her phone |
+| 6 | The Big Oak | The whole family moves the branch; the Squirrel has babies; the final fight uses all five powers | | |
 
-Each family member has a power: Barak kicks his football, Eitan uses his magnifying glass. A goal tag and an arrow always show what to do next. Progress saves in the browser.
+A GOAL tag and a yellow arrow always show the next step, and July has a thought about it if you stay stuck.
+
+## Collections
+- **Bones** (score and money): spend them at the market **hat stall**.
+- **Golden acorns**: 15 hidden around town, some only through Eitan's magnifier. Find them all for a secret ending.
+- **Sticker album**: 25 stickers for helping people and little achievements.
+- **Hats**: 12 to wear, on whoever leads.
+- **Family treasures**: the four stolen things, as they come back.
+
+Progress saves in the browser.
 
 ## Code
 | File | What it does |
 |---|---|
 | `src/main.js` | Loads images, sizes the screen, runs the frame loop |
-| `src/game.js` | State, world, story and puzzles, drawing |
-| `src/data.js` | Characters, dialogue portraits, areas (props, walls, exits) |
-| `src/ui.js` | Dialogue box, toasts, backpack, town map, title and ending |
+| `src/game.js` | The engine: state and saving, moving and colliding, powers, hazards, collecting, drawing |
+| `src/story.js` | Every place's people, dialogue, puzzles, goals and July's hints |
+| `src/data.js` | Characters, portraits, areas (props, walls, water, exits), stickers, hats, comic scripts |
+| `src/ui.js` | Dialogue, comic scenes, backpack, hat stall, town map, sticker pop-ups, title and ending |
 | `src/input.js` | Keyboard and touch controls |
 | `src/audio.js` | Synthesised chiptune sound effects and music |
-| `src/util.js` | Pixel drawing helpers and item icons |
+| `src/util.js` | Pixel drawing helpers, item icons and hats |
 
 ## Art pipeline
-Characters are pixel sprites generated from our hand-drawn comic characters, then cleaned onto a true pixel grid. Big dialogue portraits are the original drawings, and the opening comic panels were made with the same family cartoon style.
+Characters are pixel sprites generated from our hand-drawn comic characters, then cleaned onto a true pixel grid. Big dialogue portraits are the original drawings, and the comic scenes were made in the same family cartoon style.
+- `tools/layout.py <area> <out.png>`: a flat colour plan of an area, drawn from its walls and water in `src/data.js`, so the painted ground lines up with what the game treats as solid.
 - `tools/gen-sheet.mjs <character> <out.png>`: 4x4 walk sheet (down, left, right, up) for a family member.
-- `tools/gen-img.mjs <out.png> <shape> <prompt.txt> <refs...>`: ground paintings, props sheets, NPCs and scenes (prompts in `tools/prompts/`).
-- `tools/cut-sheet.py` and `tools/cut-props.py`: cut the background away, snap to a pixel grid at game size, reduce the palette.
+- `tools/gen-img.mjs <out.png> <shape> <prompt.txt> <refs...>`: ground paintings, props sheets, extra characters (prompts in `tools/prompts/`).
+- `tools/cut-sheet.py`, `tools/cut-props.py` and `tools/cut-auto.py`: cut the background away, snap to a pixel grid at game size, reduce the palette. `cut-auto.py` finds sprites wherever they are, for sheets that ignored the grid.
 
 The generators use the family-cartoonist skill's image helper; its API key lives outside this repository.
 

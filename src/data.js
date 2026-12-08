@@ -1,34 +1,60 @@
-// Static game data: who's who, portraits for the dialogue box, and the areas (ground art, props, walls, exits).
+// Static game data: who's who, portraits for the dialogue box, the areas (ground art, props, walls, water, exits),
+// the collectibles, stickers and hats, and the comic scenes.
 // World coordinates are game pixels; every area is 768 x 512. A prop's (x, y) is the middle of its base.
 
 export const CHARS = {
   barak: { name: 'Barak', power: 'kick', powerName: 'KICK' },
   eitan: { name: 'Eitan', power: 'lens', powerName: 'LOOK' },
-  einav: { name: 'Einav' }, hadar: { name: 'Hadar' }, erez: { name: 'Erez' },
+  einav: { name: 'Einav', power: 'snack', powerName: 'SNACK' },
+  erez: { name: 'Erez', power: 'build', powerName: 'BUILD' },
+  hadar: { name: 'Hadar', power: 'hack', powerName: 'HACK' },
 };
 
-// dialogue portraits: the family's own drawings, cropped to the face; NPCs use their pixel sprite
+// dialogue portraits: the family's own drawings, the face centred in the round badge; NPCs use their pixel sprite
+const npcFace = (name, file, size = '112% auto', pos = '50% -8%') => ({ name, img: 'assets/sprites/npc/' + file + '.png', size, pos, px: true });
+const animal = (name, file) => npcFace(name, file, '86% auto', '50% 55%');
 export const SPEAKERS = {
-  barak: { name: 'BARAK', img: 'assets/portraits/barak_front.webp', size: '150%', pos: '50% 4%' },
-  eitan: { name: 'EITAN', img: 'assets/portraits/eitan_front.webp', size: '190%', pos: '50% 2%' },
-  einav: { name: 'EINAV', img: 'assets/portraits/einav_front.webp', size: '200%', pos: '48% 3%' },
-  hadar: { name: 'HADAR', img: 'assets/portraits/hadar_front.webp', size: '190%', pos: '50% 3%' },
-  erez: { name: 'EREZ', img: 'assets/portraits/erez_front.webp', size: '150%', pos: '50% 6%' },
-  july: { name: 'JULY (thinking)', img: 'assets/portraits/july_front.webp', size: '130%', pos: '50% 10%', thought: true },
-  grandma: { name: 'THE NEIGHBOUR', img: 'assets/portraits/walker3_front.webp', size: '210%', pos: '30% 3%' },
-  baker: { name: 'THE BAKER', img: 'assets/sprites/npc/baker.png', size: '90% auto', pos: '50% 20%', px: true },
-  goose: { name: 'THE GOOSE', img: 'assets/sprites/npc/goose_sit.png', size: '80% auto', pos: '50% 50%', px: true },
+  barak: { name: 'BARAK', img: 'assets/portraits/barak_front.webp', size: '89%', pos: '50% -15%' },
+  eitan: { name: 'EITAN', img: 'assets/portraits/eitan_front.webp', size: '171%', pos: '50% 0%' },
+  einav: { name: 'EINAV', img: 'assets/portraits/einav_front.webp', size: '207%', pos: '50% 2%' },
+  hadar: { name: 'HADAR', img: 'assets/portraits/hadar_front.webp', size: '207%', pos: '50% 2%' },
+  erez: { name: 'EREZ', img: 'assets/portraits/erez_front.webp', size: '153%', pos: '50% 2%' },
+  july: { name: 'JULY (thinking)', img: 'assets/portraits/july_front.webp', size: '125%', pos: '50% 2%', thought: true },
+  grandma: { name: 'THE NEIGHBOUR', img: 'assets/portraits/walker3_front.webp', size: '290%', pos: '22% 0%' },
+  baker: npcFace('THE BAKER', 'baker'),
+  goose: animal('THE GOOSE', 'goose_sit'),
+  fruit: npcFace('THE FRUIT SELLER', 'fruit'),
+  cheese: npcFace('THE CHEESE SELLER', 'cheese'),
+  fish: npcFace('THE FISH SELLER', 'fish'),
+  hats: npcFace('THE HAT SELLER', 'hats'),
+  waffle: npcFace('THE WAFFLE BAKER', 'waffle'),
+  musician: npcFace('THE MUSICIAN', 'musician'),
+  cat: animal('THE CAT', 'cat_sit'),
+  pigeon: animal('THE PIGEONS', 'pigeon'),
+  duck: animal('MOTHER DUCK', 'duck'),
+  crow: animal('THE CROW', 'crow_perch'),
+  robot: animal('DELIVERY ROBOT', 'robot'),
+  squirrel: animal('THE SQUIRREL', 'squirrel_big'),
+  babies: animal('BABY SQUIRRELS', 'babies'),
 };
 
-// collision footprint per prop: half-width and depth of the solid base
+// collision footprint per prop: half-width and depth of the solid base (props not listed have none)
 export const FOOT = {
   oak: [7, 4], birch: [4, 3], bush: [13, 5], bench: [14, 4], lamp: [2, 2], bike: [14, 3], bin: [5, 3], sign: [3, 2],
   car: [23, 8], bins: [12, 4], planter: [9, 4], gnome: [3, 2], bike_rack: [15, 3], apple_tree: [7, 4], bakery_cart: [21, 6],
+  fruit_stall: [33, 10], cheese_stall: [33, 10], fish_stall: [33, 10], flower_stall: [33, 10], hat_stall: [33, 10], waffle_stall: [33, 10],
+  clock: [4, 3], crates: [17, 6], barrel: [7, 4], handcart: [16, 5], flowers: [11, 4], trash: [10, 4],
+  houseboat: [46, 10], bikes: [22, 3], flowerbox: [11, 3], bollard: [3, 2], canal_bench: [14, 4], canal_lamp: [2, 2],
+  screen: [16, 4], scooters: [15, 3], solar_tree: [5, 4], tech_bench: [15, 4], tech_planter: [10, 4], dock: [11, 4], control_box: [5, 3], keypad: [3, 2],
+  big_oak: [30, 14], stump: [12, 5], rock: [12, 5], sprinkler_box: [5, 3],
 };
-export const TALL = new Set(['oak', 'birch', 'apple_tree']); // see-through when someone walks behind
+export const TALL = new Set(['oak', 'birch', 'apple_tree', 'big_oak', 'solar_tree', 'houseboat']); // see-through when someone walks behind
 
 const dividers = [88, 182, 280, 375, 472, 568, 662].map(x => [x, 138, x + 16, 176]);
 
+// water: blocked unless inside an island (bridges, jetties) or a gap that Erez has bridged with a crate
+// lanes: bicycles ride along y at speed v (negative = to the left)
+// acorns: [x, y, how] where how is '' (in plain sight), 'look' (only through Eitan's magnifier) or a story flag that reveals it
 export const AREAS = {
   home: {
     name: 'Home Street', ground: 'home', grade: 'rgba(255,225,165,.32)', rays: 0.05,
@@ -40,7 +66,9 @@ export const AREAS = {
     ],
     props: [['home/car', 590, 326], ['home/bins', 140, 174], ['home/planter', 250, 174], ['home/gnome', 84, 424], ['home/bike_rack', 640, 208],
       ['park/lamp', 212, 210], ['park/lamp', 520, 210], ['park/birch', 288, 474], ['home/planter', 470, 174]],
+    lanes: [{ y: 236, v: 115 }, { y: 226, v: -115 }],
     treats: [[60, 192], [230, 226], [420, 228], [700, 192], [120, 352], [262, 440], [740, 352]],
+    acorns: [[604, 312, ''], [70, 470, ''], [742, 196, 'look']],
     exits: [{ id: 'park', rect: [756, 172, 768, 262], to: 'park', at: { x: 18, y: 264, dir: 'right' } }],
   },
   park: {
@@ -55,24 +83,122 @@ export const AREAS = {
       ['park/bike', 540, 243], ['park/bin', 300, 243], ['park/sign', 424, 62], ['park/fountain', 384, 290]],
     treats: [[120, 262], [260, 300], [520, 272], [600, 262], [700, 444], [460, 130], [640, 286], [300, 204], [90, 250], [560, 200], [230, 470], [720, 150]],
     secrets: [[600, 60], [96, 474], [724, 476]], // only visible through Eitan's magnifier
+    acorns: [[292, 122, ''], [460, 230, ''], [720, 300, 'look']],
     exits: [
       { id: 'home', rect: [0, 246, 8, 282], to: 'home', at: { x: 748, y: 196, dir: 'left' } },
       { id: 'market', rect: [364, 0, 404, 28], to: 'market' },
-      { id: 'canals', rect: [364, 492, 404, 512], to: 'canals' },
+      { id: 'oak', rect: [364, 496, 404, 512], to: 'oak', at: { x: 384, y: 42, dir: 'down' } },
     ],
+  },
+  market: {
+    name: 'The Market', ground: 'market', grade: 'rgba(255,236,190,.3)', rays: 0.05,
+    start: { x: 384, y: 490, dir: 'up' },
+    walls: [[0, 0, 690, 150], [740, 0, 768, 150], [690, 0, 740, 40], [0, 150, 14, 436], [754, 150, 768, 226], [754, 294, 768, 436]],
+    props: [['market/fruit_stall', 140, 200], ['market/cheese_stall', 290, 200], ['market/fish_stall', 520, 200], ['market/flower_stall', 630, 200],
+      ['market/hat_stall', 140, 380], ['market/waffle_stall', 290, 380], ['market/clock', 384, 262],
+      ['market/barrel', 34, 182], ['market/barrel', 40, 420], ['market/handcart', 700, 420], ['market/flowers', 596, 384], ['market/trash', 716, 52]],
+    lanes: [{ y: 452, v: 105 }, { y: 464, v: -105 }],
+    treats: [[60, 236], [214, 252], [352, 302], [460, 252], [606, 252], [722, 262], [60, 330], [232, 332], [452, 334], [656, 344], [90, 470], [300, 490], [520, 490], [700, 490]],
+    secrets: [[28, 196], [740, 330], [384, 502]],
+    acorns: [[715, 70, ''], [200, 246, ''], [520, 398, 'cratesKicked']],
+    exits: [
+      { id: 'park', rect: [364, 500, 404, 512], to: 'park', at: { x: 384, y: 42, dir: 'down' } },
+      { id: 'canals', rect: [756, 226, 768, 294], to: 'canals', at: { x: 24, y: 122, dir: 'right' } },
+    ],
+  },
+  canals: {
+    name: 'The Canals', ground: 'canals', grade: 'rgba(255,190,120,.38)', rays: 0.07,
+    start: { x: 24, y: 122, dir: 'right' },
+    walls: [[0, 0, 768, 110]],
+    water: [[0, 204, 768, 302], [440, 404, 768, 512]],
+    islands: [[110, 196, 160, 310], [378, 234, 422, 272], [500, 398, 540, 426], [500, 446, 540, 502]],
+    gaps: [[386, 268, 414, 306], [500, 424, 540, 448]], // 0: to the tiny island, 1: the broken jetty
+    props: [['canals/houseboat', 640, 494], ['canals/bikes', 236, 124], ['canals/flowerbox', 600, 118], ['canals/flowerbox', 420, 118],
+      ['canals/canal_lamp', 250, 316], ['canals/canal_lamp', 560, 316], ['canals/canal_bench', 330, 330], ['canals/canal_bench', 700, 330],
+      ['canals/bollard', 200, 312], ['canals/bollard', 470, 312], ['canals/rowboat', 260, 270], ['park/oak', 60, 470], ['park/birch', 200, 498], ['park/bush', 300, 430]],
+    lanes: [{ y: 150, v: 110 }, { y: 166, v: -110 }],
+    treats: [[40, 122], [180, 124], [330, 122], [480, 124], [640, 122], [740, 122], [90, 176], [420, 178], [600, 178], [60, 332], [220, 372], [470, 352], [700, 362], [300, 476]],
+    secrets: [[24, 318], [440, 384], [250, 504]],
+    acorns: [[400, 252, ''], [742, 318, ''], [40, 490, 'look']],
+    exits: [
+      { id: 'market', rect: [0, 110, 8, 190], to: 'market', at: { x: 740, y: 260, dir: 'left' } },
+      { id: 'campus', rect: [364, 500, 404, 512], to: 'campus', at: { x: 384, y: 36, dir: 'down' } },
+    ],
+  },
+  campus: {
+    name: 'Tech Campus', ground: 'campus', grade: 'rgba(255,150,70,.46)', rays: 0.11,
+    start: { x: 384, y: 36, dir: 'down' },
+    walls: [[60, 60, 240, 110], [528, 60, 708, 110], [0, 200, 360, 214], [408, 200, 768, 214], [312, 300, 456, 400]],
+    props: [['campus/screen', 150, 190], ['campus/scooters', 620, 186], ['campus/tech_bench', 520, 150], ['campus/solar_tree', 720, 170],
+      ['campus/tech_planter', 300, 150], ['campus/tech_planter', 468, 150], ['campus/keypad', 422, 214], ['campus/dock', 384, 470]],
+    treats: [[100, 40], [290, 44], [480, 44], [680, 40], [60, 160], [260, 176], [520, 176], [724, 130], [60, 252], [230, 254], [520, 254], [730, 252], [384, 440], [600, 492]],
+    secrets: [[20, 190], [748, 236], [384, 504]],
+    acorns: [[740, 30, ''], [40, 488, ''], [724, 488, 'look']],
+    exits: [{ id: 'canals', rect: [364, 0, 404, 24], to: 'canals', at: { x: 384, y: 488, dir: 'up' } }],
+  },
+  oak: {
+    name: 'The Big Oak', ground: 'oak', grade: 'rgba(255,100,130,.42)', rays: 0.13,
+    start: { x: 384, y: 42, dir: 'down' },
+    walls: [[0, 0, 364, 30], [404, 0, 768, 30]],
+    water: [[90, 30, 136, 512]],
+    gaps: [[90, 356, 136, 396]], // the narrow bit of the creek
+    props: [['oak/big_oak', 384, 330], ['oak/stump', 250, 420], ['oak/mushrooms', 520, 440], ['oak/rock', 680, 200], ['oak/fern', 600, 480],
+      ['oak/sprinkler_box', 660, 420], ['oak/fern', 210, 190], ['park/bush', 720, 320], ['oak/rock', 40, 200], ['park/bush', 30, 470]],
+    treats: [[300, 80], [470, 90], [250, 200], [520, 200], [640, 300], [200, 330], [600, 470], [420, 486]],
+    exits: [{ id: 'park', rect: [364, 0, 404, 24], to: 'park', at: { x: 384, y: 466, dir: 'up' } }],
   },
 };
 
-export const PLACES = [ // the town map
-  { id: 'home', name: 'Home Street', x: 160, y: 104 },
-  { id: 'park', name: 'The Park', x: 52, y: 96 },
-  { id: 'market', name: 'The Market', x: 270, y: 92, lock: 'Coming soon' },
-  { id: 'canals', name: 'The Canals', x: 262, y: 178, lock: 'Coming soon' },
-  { id: 'campus', name: 'Tech Campus', x: 160, y: 30, lock: 'Coming soon' },
-  { id: 'oak', name: 'The Big Oak', x: 60, y: 168, lock: 'Coming soon' },
+export const PLACES = [ // the town map (320 x 200)
+  { id: 'home', name: 'Home Street', x: 44, y: 112 },
+  { id: 'park', name: 'The Park', x: 132, y: 112 },
+  { id: 'market', name: 'The Market', x: 132, y: 40 },
+  { id: 'canals', name: 'The Canals', x: 238, y: 40 },
+  { id: 'campus', name: 'Tech Campus', x: 248, y: 132 },
+  { id: 'oak', name: 'The Big Oak', x: 132, y: 172 },
 ];
 
-// The opening comic: 4 painted panels. Coordinates are fractions of the panel image (x, y from the top left).
+// the sticker album: earned by helping people and by little achievements
+export const STICKERS = [
+  { id: 'neighbour', name: 'Good neighbour', text: "Freed the neighbour's dog.", src: 'sprites/npc/grandma_dog' },
+  { id: 'ringring', name: 'Ring ring!', text: 'Got bumped by a bike. Oops.', src: 'sprites/npc/cyclist_a' },
+  { id: 'apple', name: 'Apple drop', text: 'Kicked an apple off the tree.', ic: 'apple' },
+  { id: 'goose', name: 'Goose whisperer', text: 'Fed the goose.', src: 'sprites/npc/goose_sit' },
+  { id: 'badidea', name: 'Bad idea', text: 'Kicked a ball at the goose.', src: 'sprites/npc/goose_walk' },
+  { id: 'detective', name: 'Detective', text: 'Found paw prints with the magnifier.', ic: 'magnifier' },
+  { id: 'appleRescue', name: 'Apple rescue', text: 'Found all six runaway apples.', src: 'sprites/npc/fruit' },
+  { id: 'pigeons', name: 'Pigeon party', text: 'Fed the pigeons a pancake.', src: 'sprites/npc/pigeon' },
+  { id: 'cat', name: 'Cat person', text: 'Got the cat off the awning.', src: 'sprites/npc/cat_sit' },
+  { id: 'bell', name: 'Bell ringer', text: 'Rang the market clock.', src: 'props/market/clock' },
+  { id: 'shopper', name: 'Fashion icon', text: 'Bought a hat.', ic: 'hat_party' },
+  { id: 'music', name: 'Music lover', text: 'Paid the musician a bone.', src: 'sprites/npc/musician' },
+  { id: 'ducks', name: 'Duck parade', text: 'Fed the duck family.', src: 'sprites/npc/duck' },
+  { id: 'builder', name: 'Master builder', text: 'Built a crate bridge.', ic: 'crate' },
+  { id: 'island', name: 'Castaway', text: 'Stood on the tiny island.', src: 'props/canals/rowboat' },
+  { id: 'hacker', name: 'Hacker', text: 'Opened the campus gate.', ic: 'phone' },
+  { id: 'drysocks', name: 'Dry socks', text: 'Switched off the sprinklers.', src: 'props/campus/control_box' },
+  { id: 'robot', name: 'Robot stopper', text: 'Stopped the delivery robot.', src: 'sprites/npc/robot' },
+  { id: 'crowbuster', name: 'Crow buster', text: 'Chased the Crow away for good.', src: 'sprites/npc/crow_fly' },
+  { id: 'acorns5', name: 'Acorn hunter', text: 'Found 5 golden acorns.', ic: 'acorn' },
+  { id: 'acorns15', name: 'Golden squirrel', text: 'Found all 15 golden acorns.', src: 'sprites/npc/squirrel_big' },
+  { id: 'bones', name: 'Good girl!', text: 'Picked up 50 bones.', ic: 'bone' },
+  { id: 'secrets', name: 'Sharp eyes', text: 'Found 6 secret bones.', ic: 'paw' },
+  { id: 'team', name: 'Full house', text: 'All five in the team.', ic: 'heart' },
+  { id: 'theend', name: 'Happy ending', text: 'Finished the game.', ic: 'star' },
+];
+
+// hats: bought with bones at the market hat stall (price 0 = a reward, not for sale)
+export const HATS = [
+  { id: 'party', name: 'Party hat', price: 5 }, { id: 'cap', name: 'Baseball cap', price: 5 },
+  { id: 'shades', name: 'Sunglasses', price: 8 }, { id: 'flower', name: 'Flower crown', price: 8 },
+  { id: 'pirate', name: 'Pirate hat', price: 10 }, { id: 'cowboy', name: 'Cowboy hat', price: 10 },
+  { id: 'bunny', name: 'Bunny ears', price: 12 }, { id: 'tophat', name: 'Top hat', price: 12 },
+  { id: 'crown', name: 'Crown', price: 15 }, { id: 'viking', name: 'Viking helmet', price: 15 },
+  { id: 'chef', name: "Chef's hat", price: 0, how: 'A gift from Einav.' },
+  { id: 'acorn', name: 'Golden acorn hat', price: 0, how: 'Find 10 golden acorns.' },
+];
+
+// The comic scenes: painted panels. Coordinates are fractions of the panel image (x, y from the top left).
 // Beat types: caption, speech, shout, whisper, thought (July only), sfx. tail = the point the bubble aims at.
 // who = the speaker's name, shown when an upright phone stacks the bubbles under the picture.
 export const HEIST = [
@@ -97,4 +223,46 @@ export const HEIST = [
     { who: 'July', type: 'thought', text: 'Squirrel. Mine.', x: 0.62, y: 0.3, tail: [0.66, 0.57] },
     { who: 'Barak', type: 'speech', text: 'Uh... I might have left the gate open.', x: 0.4, y: 0.13, tail: [0.22, 0.27] },
     { type: 'caption', text: 'EINAV, from the kitchen: "Everybody split up! Barak, follow July!"', x: 0.8, y: 0.1 }] },
+];
+export const CROW1 = [ // the canals: the Crow robs the robber
+  { img: 'assets/scenes/crow1.webp', shake: true, from: 'scale(1.12) translate(0, 0)', to: 'scale(1) translate(0, -3%)', beats: [
+    { type: 'caption', text: 'Meanwhile, at the canals...', x: 0.16, y: 0.06 },
+    { type: 'sfx', text: 'CAW!', x: 0.42, y: 0.3, rot: -8 },
+    { who: 'The Squirrel', type: 'shout', text: 'HEY! Those are MY stolen headphones!', x: 0.2, y: 0.2, tail: [0.29, 0.4] },
+    { who: 'Erez', type: 'shout', text: 'Those are MY headphones!!', x: 0.84, y: 0.09, tail: [0.89, 0.43] },
+    { who: 'July', type: 'thought', text: 'A thief robbing a thief. Interesting.', x: 0.46, y: 0.74, tail: [0.25, 0.66] }] },
+];
+export const CROW2 = [ // the campus: the Crow snatches the laptop
+  { img: 'assets/scenes/crow2.webp', shake: true, from: 'scale(1.1) translate(-2%, 0)', to: 'scale(1) translate(0, -3%)', beats: [
+    { type: 'sfx', text: 'CAW!', x: 0.66, y: 0.12, rot: -8 },
+    { who: 'Hadar', type: 'shout', text: 'ARE. YOU. KIDDING. ME.', x: 0.46, y: 0.14, tail: [0.49, 0.42] },
+    { who: 'Einav', type: 'shout', text: 'It took the laptop!', x: 0.18, y: 0.12, tail: [0.22, 0.34] },
+    { who: 'July', type: 'thought', text: 'Sunset. Showdown.', x: 0.9, y: 0.47, tail: [0.79, 0.68] }] },
+];
+export const REVEAL = [ // the Big Oak: the Squirrel has babies
+  { img: 'assets/scenes/reveal.webp', from: 'scale(1.12) translate(-3%, 0)', to: 'scale(1) translate(0, -3%)', beats: [
+    { type: 'caption', text: 'At the Big Oak, at sunset...', x: 0.17, y: 0.2 },
+    { type: 'sfx', text: 'squeak!', x: 0.74, y: 0.2, rot: 6 },
+    { who: 'Eitan', type: 'speech', text: "Baby squirrels! It wasn't stealing for itself...", x: 0.3, y: 0.18, tail: [0.18, 0.32] },
+    { who: 'Barak', type: 'speech', text: 'And the crow keeps robbing them!', x: 0.38, y: 0.5, tail: [0.27, 0.56] },
+    { who: 'July', type: 'thought', text: '...Oh.', x: 0.6, y: 0.66, tail: [0.46, 0.7] }] },
+];
+export const ENDING = [
+  { img: 'assets/scenes/end1.webp', from: 'scale(1.1) translate(-3%, 0)', to: 'scale(1) translate(0, -4%)', beats: [
+    { type: 'caption', text: 'The Squirrel had one last thing to give...', x: 0.5, y: 0.07 },
+    { who: 'Hadar', type: 'speech', text: "Okay. That's actually adorable.", x: 0.6, y: 0.22, tail: [0.37, 0.3] },
+    { who: 'July', type: 'thought', text: '...Fine. You can keep the acorns.', x: 0.85, y: 0.55, tail: [0.69, 0.77] }] },
+  { img: 'assets/scenes/end2.webp', from: 'scale(1.12) translate(0, 0)', to: 'scale(1) translate(0, -3%)', beats: [
+    { type: 'caption', text: 'And so the Saturday pancakes happened after all.', x: 0.2, y: 0.08 },
+    { who: 'Einav', type: 'speech', text: 'Pancakes for EVERYONE!', x: 0.3, y: 0.2, tail: [0.29, 0.32] },
+    { who: 'Barak', type: 'shout', text: 'GOAL!', x: 0.88, y: 0.3, tail: [0.83, 0.47] },
+    { who: 'July', type: 'thought', text: 'Told you. Squirrel.', x: 0.17, y: 0.62, tail: [0.37, 0.7] }] },
+];
+export const SECRET = [ // only when all 15 golden acorns were found
+  { img: 'assets/scenes/secret.webp', from: 'scale(1.1) translate(0, 0)', to: 'scale(1) translate(0, -3%)', beats: [
+    { type: 'caption', text: 'Later that night... (you found every golden acorn!)', x: 0.22, y: 0.1 },
+    { who: 'July', type: 'thought', text: 'Best. Saturday. Ever.', x: 0.5, y: 0.26, tail: [0.56, 0.6] }] },
+];
+export const TREASURES = [ // the family's stolen things, in the order they come back
+  { id: 'magnifier', who: 'Eitan' }, { id: 'controller', who: 'Einav' }, { id: 'headphones', who: 'Erez' }, { id: 'laptop', who: 'Hadar' },
 ];

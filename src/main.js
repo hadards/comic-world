@@ -4,6 +4,7 @@ import { audioOn, toggleMute } from './audio.js';
 import { initInput, on } from './input.js';
 import * as ui from './ui.js';
 import * as game from './game.js';
+import * as story from './story.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('cv');
@@ -15,7 +16,13 @@ const IMAGES = [
   ...['grandma', 'grandma_wave', 'grandma_dog', 'baker', 'baker_bread', 'cyclist_a', 'cyclist_b', 'goose_walk', 'goose_sit'].map(n => 'sprites/npc/' + n),
   ...['oak', 'birch', 'bush', 'bench', 'lamp', 'fountain', 'bike', 'bin', 'sign'].map(n => 'props/park/' + n),
   ...['gate_closed', 'gate_open', 'car', 'apple_tree', 'bakery_cart', 'bins', 'planter', 'gnome', 'bike_rack'].map(n => 'props/home/' + n),
-  'ground/home', 'ground/park',
+  ...['fruit', 'cheese', 'fish', 'hats', 'waffle', 'musician', 'cat_sit', 'cat_sleep', 'pigeon', 'pigeon_peck', 'pigeon_fly', 'duck', 'duckling', 'duck_swim',
+    'crow_fly', 'crow_perch', 'crow_peck', 'crow_laptop', 'crow_phones', 'robot', 'robot_open', 'mower', 'baby', 'babies', 'squirrel_big'].map(n => 'sprites/npc/' + n),
+  ...['fruit_stall', 'cheese_stall', 'fish_stall', 'flower_stall', 'hat_stall', 'waffle_stall', 'clock', 'crates', 'barrel', 'handcart', 'flowers', 'trash'].map(n => 'props/market/' + n),
+  ...['houseboat', 'rowboat', 'bikes', 'bollard', 'flowerbox', 'canal_lamp', 'canal_bench', 'crate', 'lifebuoy'].map(n => 'props/canals/' + n),
+  ...['gate_closed', 'gate_open', 'screen', 'scooters', 'tech_bench', 'sprinkler', 'solar_tree', 'dock', 'tech_planter', 'keypad', 'control_box', 'recycling'].map(n => 'props/campus/' + n),
+  ...['branch', 'stump', 'mushrooms', 'nest', 'sprinkler_box', 'rock', 'fern', 'leafbush', 'leaves', 'big_oak'].map(n => 'props/oak/' + n),
+  ...['home', 'park', 'market', 'canals', 'campus', 'oak'].map(n => 'ground/' + n),
 ];
 
 function layout() {
@@ -50,7 +57,7 @@ function start(fromSave) {
   on.any = audioOn;
   on.a = () => { if (ui.comicActive()) return ui.comicNext(); if (!$('title').hidden) return ($('tContinue').hidden ? $('tNew') : $('tContinue')).dispatchEvent(new PointerEvent('pointerdown')); game.pressA(); };
   on.swap = () => game.swap();
-  on.bag = () => { if (!game.isPlaying()) return; if (!$('bag').hidden) return ui.closePanels(); ui.closePanels(); ui.openBag(game.S.inv, game.S.team); };
+  on.bag = () => { if (!game.isPlaying()) return; if (!$('bag').hidden) return ui.closePanels(); ui.closePanels(); ui.openBag(); };
   on.map = () => { if (!game.isPlaying()) return; if (!$('map').hidden) return ui.closePanels(); ui.closePanels(); ui.openMap(game.S, id => game.travel(id)); };
   on.back = () => { ui.skipComic(); ui.closePanels(); };
   document.querySelectorAll('.close').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ui.closePanels(); }));
@@ -59,6 +66,7 @@ function start(fromSave) {
   try {
     const imgs = await Promise.all(IMAGES.map(p => load('assets/' + p + '.png')));
     IMAGES.forEach((p, i) => { game.IMG[p] = imgs[i]; });
+    game.prepSprites(); // where each family member's head is, for hats
   } catch (e) { $('loading').textContent = e.message; return; }
   await document.fonts.load('8px "Press Start 2P"').catch(() => {});
   $('loading').hidden = true;
@@ -68,14 +76,15 @@ function start(fromSave) {
   ui.showTitle(!!game.loadSave(), () => { game.clearSave(); start(false); }, () => start(true));
 
   window.julyGame = game; // handy for testing from the browser console
-  let last = 0, shownHud = null;
+  let last = 0, shownHud = null, shownPanel = null;
   const frame = now => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     try {
       game.update(dt); game.draw(cv);
       const playing = game.isPlaying();
       if (playing !== shownHud) { shownHud = playing; document.documentElement.classList.toggle('nohud', !playing); }
-      const gl = playing && !game.inCutscene() && !ui.talking() && !ui.panelOpen() ? game.goal() : null;
+      const po = ui.panelOpen(); if (po !== shownPanel) { shownPanel = po; document.documentElement.classList.toggle('panelopen', po); } // no stick over a panel
+      const gl = playing && !game.inCutscene() && !ui.talking() && !ui.panelOpen() ? story.goal() : null;
       ui.setGoal(gl ? gl.text : null);
     } catch (e) { console.error(e); } // one bad frame must not stop the game
     requestAnimationFrame(frame);
