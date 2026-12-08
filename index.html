@@ -19,9 +19,15 @@
       <button type="button" id="bMap" class="mini">MAP</button>
     </div>
     <button id="mute" type="button" aria-label="Sound on or off">♪ ON</button>
+    <div id="goal" hidden><b>GOAL</b><span></span></div>
     <div id="toast" hidden></div>
     <div id="card" hidden><h2></h2><p></p></div>
     <div id="dlg" hidden><div class="pf"></div><div class="tx"><b></b><p></p></div><span class="nx">▼</span></div>
+
+    <section id="comic" hidden>
+      <div class="cpage"><img alt=""><svg viewBox="0 0 1000 667" preserveAspectRatio="none" aria-hidden="true"></svg><div class="bubs"></div></div>
+      <button type="button" class="skip">SKIP ▶▶</button><span class="nx">▼</span>
+    </section>
 
     <section id="bag" class="panel" hidden>
       <header><h2>Backpack</h2><button type="button" class="close" aria-label="Close">✕</button></header>
@@ -40,10 +46,15 @@
       <div class="row"><button type="button" id="eKeep" class="big">Keep exploring</button><button type="button" id="eNew" class="big alt">New game</button></div>
     </section>
     <section id="title" hidden>
-      <h1>July's Great Escape</h1>
-      <p class="tag">A squirrel stole our stuff. July is on the case.</p>
-      <div class="row"><button type="button" id="tContinue" class="big">Continue</button><button type="button" id="tNew" class="big">New game</button></div>
-      <small>Arrows / WASD move · Shift run · Space talk &amp; power · Tab swap · I bag · M map</small>
+      <div class="tbg"></div>
+      <div class="tmain">
+        <h1 class="logo"><span class="l1">July's</span><span class="l2">Great Escape</span></h1>
+        <p class="l3">THE SQUIRREL HEIST</p>
+        <div class="row"><button type="button" id="tContinue" class="big">Continue</button><button type="button" id="tNew" class="big">New game</button></div>
+        <p class="keys"><kbd>←↑↓→</kbd> move <kbd>Space</kbd> talk / power <kbd>Shift</kbd> run <kbd>Tab</kbd> swap <kbd>I</kbd> bag <kbd>M</kbd> map</p>
+      </div>
+      <img class="tdog" src="assets/portraits/july_front.webp" alt="July the dog">
+      <div class="tthink">Squirrel.</div>
     </section>
     <div id="loading">Loading...</div>
   </div>

@@ -1,4 +1,4 @@
-// HTML overlays on top of the game canvas: dialogue box, toasts, chapter cards, backpack, town map, title and ending.
+// HTML overlays on top of the game canvas: dialogue box, the opening comic, goal tag, toasts, chapter cards, backpack, town map, title and ending.
 import { SPEAKERS, PLACES } from './data.js';
 import { ITEMS, ICON, INK } from './util.js';
 import { SFX } from './audio.js';
@@ -37,7 +37,71 @@ export function card(title, sub) {
   return new Promise(res => setTimeout(() => { c.hidden = true; res(); }, 2300));
 }
 
+/* ---------- the opening comic: panels pan slowly, bubbles appear one by one on A / tap ---------- */
+const cm = $('comic'), cmPage = cm.querySelector('.cpage'), cmImg = cmPage.querySelector('img'), cmSvg = cmPage.querySelector('svg'), cmBubs = cmPage.querySelector('.bubs');
+let cx = null; // { panels, pi, bi, b (beat), el, shown, res }
+export const comicActive = () => !!cx;
+export function comic(panels) {
+  return new Promise(res => { cx = { panels, pi: -1, bi: -1, b: null, res }; cm.hidden = false; panels.forEach(p => { new Image().src = p.img; }); nextPanel(); });
+}
+function nextPanel() {
+  const c = cx; c.pi++; c.bi = -1; c.b = null;
+  if (c.pi >= c.panels.length) return endComic();
+  const p = c.panels[c.pi];
+  cmBubs.innerHTML = ''; cmSvg.innerHTML = ''; cm.classList.remove('ready');
+  cmPage.style.transition = 'none'; cmPage.style.transform = p.from; cmImg.src = p.img;
+  cm.classList.remove('flash', 'shake'); void cm.offsetWidth; cm.classList.add('flash'); if (p.shake) cm.classList.add('shake');
+  requestAnimationFrame(() => requestAnimationFrame(() => { cmPage.style.transition = 'transform 10s ease-out'; cmPage.style.transform = p.to; }));
+  SFX.swap();
+  setTimeout(() => { if (cx === c && c.bi < 0) nextBeat(); }, 450);
+}
+function nextBeat() {
+  const c = cx, p = c.panels[c.pi]; c.bi++;
+  const b = p.beats[c.bi]; if (!b) return nextPanel();
+  const el = document.createElement('div'); el.className = 'cb ' + b.type;
+  el.style.left = b.x * 100 + '%'; el.style.top = b.y * 100 + '%';
+  if (b.rot) el.style.setProperty('--rot', b.rot + 'deg');
+  el.innerHTML = '<span class="t"></span><span class="r"></span>'; el.lastChild.textContent = b.text;
+  cmBubs.appendChild(el);
+  if (b.tail) drawTail(b);
+  c.b = b; c.el = el; c.shown = 0; cm.classList.remove('ready');
+  if (b.type === 'sfx') { c.shown = b.text.length; render(); SFX.kick(); }
+  if (b.type === 'shout') SFX.bonk();
+}
+function drawTail(b) {
+  const W = 1000, Hh = 667, x0 = b.x * W, y0 = b.y * Hh, x1 = b.tail[0] * W, y1 = b.tail[1] * Hh;
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const ns = 'http://www.w3.org/2000/svg', node = (tag, at) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); cmSvg.appendChild(e); };
+  if (b.type === 'thought') { [[0.55, 13], [0.72, 9], [0.86, 6]].forEach(([f, r]) => node('ellipse', { cx: x0 + dx * f, cy: y0 + dy * f, rx: r, ry: r, class: 'tl thought' })); return; }
+  const tip = 0.9, w = 18;
+  node('polygon', { points: `${x0 + nx * w},${y0 + ny * w} ${x0 - nx * w},${y0 - ny * w} ${x0 + dx * tip},${y0 + dy * tip}`, class: 'tl ' + b.type });
+}
+function render() { const c = cx; c.el.firstChild.textContent = c.b.text.slice(0, Math.floor(c.shown)); c.el.lastChild.textContent = c.b.text.slice(Math.floor(c.shown)); }
+export function comicNext() {
+  const c = cx; if (!c || !c.b) return;
+  if (c.shown < c.b.text.length) { c.shown = c.b.text.length; render(); cm.classList.add('ready'); } else nextBeat();
+}
+function endComic() { cm.hidden = true; cmBubs.innerHTML = ''; cmSvg.innerHTML = ''; const r = cx.res; cx = null; r(); }
+export function skipComic() { if (cx) endComic(); }
+cm.addEventListener('pointerdown', e => { e.preventDefault(); comicNext(); });
+cm.querySelector('.skip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); skipComic(); });
+
+/* ---------- goal tag ---------- */
+let goalText = null;
+export function setGoal(text) {
+  if (text === goalText) return;
+  const el = $('goal'); goalText = text;
+  if (!text) { el.hidden = true; return; }
+  el.querySelector('span').textContent = text; el.hidden = false;
+  el.classList.remove('new'); void el.offsetWidth; el.classList.add('new');
+}
+
 export function tick(dt) {
+  if (cx && cx.b && cx.shown < cx.b.text.length) {
+    const before = Math.floor(cx.shown); cx.shown = Math.min(cx.b.text.length, cx.shown + dt * 50);
+    if (Math.floor(cx.shown) > before) { render(); if (Math.floor(cx.shown) % 2) SFX.blip(); }
+    if (cx.shown >= cx.b.text.length) cm.classList.add('ready');
+  }
   if (cur && shown < cur.text.length) {
     const before = Math.floor(shown); shown = Math.min(cur.text.length, shown + dt * 45);
     if (Math.floor(shown) > before && Math.floor(shown) % 2) SFX.blip();

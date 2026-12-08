@@ -15,7 +15,7 @@ const IMAGES = [
   ...['grandma', 'grandma_wave', 'grandma_dog', 'baker', 'baker_bread', 'cyclist_a', 'cyclist_b', 'goose_walk', 'goose_sit'].map(n => 'sprites/npc/' + n),
   ...['oak', 'birch', 'bush', 'bench', 'lamp', 'fountain', 'bike', 'bin', 'sign'].map(n => 'props/park/' + n),
   ...['gate_closed', 'gate_open', 'car', 'apple_tree', 'bakery_cart', 'bins', 'planter', 'gnome', 'bike_rack'].map(n => 'props/home/' + n),
-  'ground/home', 'ground/park', 'scenes/kitchen',
+  'ground/home', 'ground/park',
 ];
 
 function layout() {
@@ -27,6 +27,7 @@ function layout() {
   else w = Math.min(vw - 24, (vh - (coarse ? 16 : 64)) * 16 / 9);
   const h = w * 9 / 16, dpr = Math.min(3, devicePixelRatio || 1);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  $('wrap').style.setProperty('--u', w / 100 + 'px'); // overlay sizes scale with the screen
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   (port ? $('body') : $('app')).appendChild($('pad'));
 }
@@ -43,11 +44,11 @@ function start(fromSave) {
   layout(); addEventListener('resize', layout);
   initInput();
   on.any = audioOn;
-  on.a = () => { if (!$('title').hidden) return ($('tContinue').hidden ? $('tNew') : $('tContinue')).dispatchEvent(new PointerEvent('pointerdown')); game.pressA(); };
+  on.a = () => { if (ui.comicActive()) return ui.comicNext(); if (!$('title').hidden) return ($('tContinue').hidden ? $('tNew') : $('tContinue')).dispatchEvent(new PointerEvent('pointerdown')); game.pressA(); };
   on.swap = () => game.swap();
   on.bag = () => { if (!game.isPlaying()) return; if (!$('bag').hidden) return ui.closePanels(); ui.closePanels(); ui.openBag(game.S.inv, game.S.team); };
   on.map = () => { if (!game.isPlaying()) return; if (!$('map').hidden) return ui.closePanels(); ui.closePanels(); ui.openMap(game.S, id => game.travel(id)); };
-  on.back = () => ui.closePanels();
+  on.back = () => { ui.skipComic(); ui.closePanels(); };
   document.querySelectorAll('.close').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ui.closePanels(); }));
   $('mute').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); $('mute').textContent = toggleMute() ? '♪ OFF' : '♪ ON'; });
 
@@ -63,10 +64,16 @@ function start(fromSave) {
   ui.showTitle(!!game.loadSave(), () => { game.clearSave(); start(false); }, () => start(true));
 
   window.julyGame = game; // handy for testing from the browser console
-  let last = 0;
+  let last = 0, shownHud = null;
   const frame = now => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-    try { game.update(dt); game.draw(cv); } catch (e) { console.error(e); } // one bad frame must not stop the game
+    try {
+      game.update(dt); game.draw(cv);
+      const playing = game.isPlaying();
+      if (playing !== shownHud) { shownHud = playing; $('wrap').classList.toggle('nohud', !playing); }
+      const gl = playing && !game.inCutscene() && !ui.talking() && !ui.panelOpen() ? game.goal() : null;
+      ui.setGoal(gl ? gl.text : null);
+    } catch (e) { console.error(e); } // one bad frame must not stop the game
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

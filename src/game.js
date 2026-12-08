@@ -3,7 +3,7 @@ import { W, H, INK, clamp, dist, mk, R, oval, bubble, hudText, ICON, ITEMS } fro
 import { SFX } from './audio.js';
 import { input } from './input.js';
 import * as ui from './ui.js';
-import { AREAS, CHARS, FOOT, TALL } from './data.js';
+import { AREAS, CHARS, FOOT, TALL, HEIST } from './data.js';
 
 export const IMG = {}; // every loaded image, by path without folder/extension, e.g. 'sprites/barak', 'props/park/oak'
 const g = mk(W, H).getContext('2d'); // the low-res frame
@@ -24,9 +24,10 @@ const set = (k, v = true) => { S.flags[k] = v; save(); };
 /* ---------- runtime ---------- */
 const P = { x: 0, y: 0, dir: 'down', anim: 0, moving: false, inv: 0, kx: 0, ky: 0, dust: 0, cool: 0 };
 let area = null, ground = null, props = [], npcs = [], items = [], treats = [], secrets = [], cyclists = [], parts = [], actors = [];
-let trail = [], cam = { x: 0, y: 0 }, shake = 0, time = 0, busy = 0, mode = 'title', lens = 0, cycleT = 2, exitCool = 0, scene = null;
+let trail = [], cam = { x: 0, y: 0 }, shake = 0, time = 0, busy = 0, mode = 'title', lens = 0, cycleT = 2, exitCool = 0;
 let ball = null;
 export const isPlaying = () => mode === 'play';
+export const inCutscene = () => busy > 0;
 const ROW = { down: 0, left: 1, right: 2, up: 3 };
 const cell = img => ({ w: img.width / 4, h: img.height / 4 });
 
@@ -170,6 +171,7 @@ async function talkBaker() {
     give('bread'); set('bread'); npcs.find(n => n.id === 'baker').img = IMG['sprites/npc/baker_bread']; addScore(50);
   });
   if (flag('bread')) return ui.say([{ who: 'baker', text: "Enjoy the bread! Geese go crazy for it, by the way." }]);
+  set('metBaker');
   await ui.say([{ who: 'baker', text: "Fresh bread! Well... almost. My famous apple bread needs one more apple." },
     { who: 'baker', text: "There's an apple tree right over there, but the apples are too high for me." },
     { who: 'barak', text: "Too high for him. Not too high for a football!" }]);
@@ -244,7 +246,6 @@ function hurt(nx, ny, why) {
 export function update(dt) {
   time += dt; ui.tick(dt);
   for (let i = waits.length - 1; i >= 0; i--) { waits[i].t -= dt; if (waits[i].t <= 0) { const w = waits.splice(i, 1)[0]; w.res(); } }
-  if (mode === 'scene') { if (scene) updateScene(dt); return; }
   if (mode !== 'play') return;
   S.time += dt;
   ambient(dt);
@@ -380,42 +381,54 @@ function finishRound() {
   });
 }
 
-/* ---------- the kitchen opening (big painted scene, drawn at 2x) ---------- */
+/* ---------- the opening: a painted comic in the family's own style ---------- */
 export async function playKitchen() {
-  mode = 'scene';
-  scene = { actors: [], pops: [] };
-  const A = (key, x, y, dir) => { const a = { sheet: IMG[key], x, y, dir, path: [], anim: 0, bubble: '' }; scene.actors.push(a); return a; };
-  const sq = A('sprites/squirrel', 300, -20, 'down'), july = A('sprites/july', 250, 150, 'left');
-  const pop = (x, y, icon) => scene.pops.push({ x, y, icon, t: 0 });
-  busy++;
-  await wait(0.6);
-  await ui.say([{ who: 'einav', text: "Saturday pancakes in five minutes! And nobody touches my whisk." },
-    { who: 'hadar', text: "Relax. Nobody wants your whisk. I'm just reading the news on my laptop." }]);
-  await moveActor(sq, 300, 78, 90);
-  july.bubble = '!!';
-  await ui.say([{ who: 'erez', text: "Uh... why is there a squirrel in the window? Wearing a tiny mask?" }]);
-  await moveActor(sq, 180, 92, 140); pop(180, 80, 'whisk'); SFX.bonk(); await wait(0.3);
-  await moveActor(sq, 316, 170, 140); pop(305, 160, 'laptop'); SFX.bonk(); await wait(0.2); pop(338, 168, 'magnifier'); SFX.bonk(); await wait(0.2); pop(372, 160, 'headphones'); SFX.bonk();
-  await ui.say([{ who: 'eitan', text: 'My magnifying glass!' }, { who: 'erez', text: 'My headphones!!' }, { who: 'hadar', text: 'MY. LAPTOP.' }, { who: 'einav', text: 'MY WHISK!' }]);
-  july.bubble = 'SQUIRREL.';
-  moveActor(sq, 70, 140, 160).then(() => moveActor(sq, -30, 140, 160));
-  await wait(0.35); await moveActor(july, 70, 150, 150); await moveActor(july, -30, 150, 150);
-  await ui.say([{ who: 'barak', text: "Ehh... I might have left the garden gate open. Playing football. Sorry!" },
-    { who: 'einav', text: "Everybody split up and find our things! Barak, you follow July!" }]);
+  mode = 'scene'; busy++;
+  await ui.comic(HEIST);
   busy--;
   set('intro');
   await ui.card('Chapter 1', 'Home Street');
-  scene = null;
   enterArea('home');
 }
-function updateScene(dt) {
-  for (const a of scene.actors) {
-    const p = a.path[0]; if (!p) continue;
-    const dx = p.x - a.x, dy = p.y - a.y, L = Math.hypot(dx, dy), st = p.speed * dt;
-    a.dir = dirOf(dx, dy, a.dir); a.anim += dt * 12;
-    if (L <= st) { a.x = p.x; a.y = p.y; a.path.shift(); p.res(); } else { a.x += dx / L * st; a.y += dy / L * st; }
+
+/* ---------- the current goal: shown as a tag in the corner and an arrow in the world ---------- */
+const npcAt = id => npcs.find(n => n.id === id);
+export function goal() {
+  if (S.area === 'home') {
+    if (!flag('metGrandma')) return { text: 'Ask the neighbour across the street', at: npcAt('grandma') };
+    if (!flag('ch1')) return { text: "Kick your ball at the neighbour's gate", at: npcAt('gate') };
+    return { text: 'Follow July to the park', at: { x: 756, y: 216 } };
   }
-  for (const p of scene.pops) p.t += dt;
+  if (S.area === 'park') {
+    if (flag('eitanJoined')) return flag('lensUsed') ? { text: 'Follow the paw prints north', at: { x: 384, y: 24 } } : { text: 'SWAP to Eitan, then press A to look for clues', at: null };
+    if (!flag('metEitan')) return { text: 'Talk to Eitan by the pond', at: npcAt('eitan') };
+    if (S.inv.includes('magnifier')) return { text: 'Bring Eitan his magnifying glass', at: npcAt('eitan') };
+    if (flag('gooseMoved')) return { text: 'Pick up the magnifying glass', at: { x: 272, y: 208 } };
+    if (S.inv.includes('bread')) return { text: 'Give the bread to the goose', at: npcAt('goose') };
+    if (S.inv.includes('apple')) return { text: 'Bring the apple to the baker', at: npcAt('baker') };
+    if (flag('appleDropped')) return { text: 'Pick up the apple', at: { x: 632, y: 204 } };
+    if (flag('metBaker')) return { text: 'Kick your ball at the apple tree', at: { x: 646, y: 196 } };
+    return { text: 'Geese love food. Who has some?', at: npcAt('baker') };
+  }
+  return null;
+}
+function drawGoalArrow(cx, cy) {
+  const gl = goal(); if (!gl || !gl.at) return;
+  const t = gl.at, h = t.img ? t.img.height : t.sheet ? cell(t.sheet).h : 6, bob = Math.round(Math.sin(time * 5) * 2);
+  const sx = t.x - cx, sy = t.y - cy - h - 6;
+  const on = sx > 10 && sx < W - 10 && sy > 30 && sy < H - 8;
+  let x, y, ang;
+  if (on) { if (nearestTalk() === t) return; x = sx; y = sy - 4 + bob; ang = Math.PI / 2; }
+  else { // at the screen edge, pointing toward the goal
+    const px = P.x - cx, py = P.y - cy - 12; ang = Math.atan2(sy - py, sx - px);
+    const k = Math.min((W / 2 - 16) / Math.abs(Math.cos(ang) || 1e-3), (H / 2 - 18) / Math.abs(Math.sin(ang) || 1e-3));
+    x = W / 2 + Math.cos(ang) * k; y = H / 2 + 6 + Math.sin(ang) * k;
+    x += Math.cos(ang) * bob; y += Math.sin(ang) * bob;
+  }
+  g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(ang);
+  const tri = (s, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(6 * s, 0); g.lineTo(-5 * s, -6 * s); g.lineTo(-2 * s, 0); g.lineTo(-5 * s, 6 * s); g.closePath(); g.fill(); };
+  tri(1.9, INK); tri(1.45, '#ffd23f');
+  g.restore();
 }
 
 /* ---------- drawing ---------- */
@@ -427,23 +440,10 @@ function drawSheet(img, dir, anim, moving, x, y, scale = 1, bob = 0) {
 
 export function draw(out) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  if (mode === 'scene' && scene) drawScene();
-  else if (ground && mode !== 'title') drawWorld();
-  else if (IMG['scenes/kitchen']) g.drawImage(IMG['scenes/kitchen'], 0, 0, W, H);
+  if (ground && (mode === 'play' || mode === 'ending')) drawWorld();
   else { g.fillStyle = '#120c22'; g.fillRect(0, 0, W, H); }
   if (fadeT > 0) { fadeT = Math.max(0, fadeT - 1 / 60); g.fillStyle = `rgba(18,12,34,${Math.min(1, fadeT * 2.4)})`; g.fillRect(0, 0, W, H); }
   const oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(frame, 0, 0, out.width, out.height);
-}
-
-function drawScene() {
-  g.drawImage(IMG['scenes/kitchen'], 0, 0, W, H);
-  for (const a of scene.actors) {
-    const moving = a.path.length > 0, isDog = a.sheet === IMG['sprites/july'];
-    drawSheet(a.sheet, isDog && !moving ? 'left' : a.dir, a.anim, moving, a.x, a.y, isDog ? 1.6 : 2);
-  }
-  for (const p of scene.pops) if (p.t < 1) { const ic = ICON[p.icon]; g.globalAlpha = 1 - p.t; g.drawImage(ic, Math.round(p.x - ic.width), Math.round(p.y - p.t * 30), ic.width * 2, ic.height * 2); g.globalAlpha = 1; }
-  g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,200,120,.35)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-  for (const a of scene.actors) if (a.bubble && a.x > 0 && a.x < W) bubble(g, a.bubble, a.x, a.y - (a.sheet === IMG['sprites/july'] ? 50 : 36), true);
 }
 
 function drawWorld() {
@@ -515,6 +515,7 @@ function drawWorld() {
   for (const a of actors) if (a.bubble) bubble(g, a.bubble, a.x - cx, a.y - cy - 30, true);
   for (const n of npcs) if (n.bubble) bubble(g, n.bubble, n.x - cx, n.y - cy - (n.img ? n.img.height : 50) - 2);
   for (const c of cyclists) if (c.bubble && Math.abs(c.x - P.x) < 120) bubble(g, c.bubble, c.x - cx, c.y - cy - 40);
+  if (!busy && !ui.talking()) drawGoalArrow(cx, cy);
   if (!busy && !ui.talking()) { const n = nearestTalk(); if (n) { const top = n.y - cy - (n.img ? n.img.height : 56) - 4, bx = Math.round(n.x - cx); R(g, bx - 5, top - 10 + Math.round(Math.sin(time * 6)), 11, 11, INK); R(g, bx - 4, top - 9 + Math.round(Math.sin(time * 6)), 9, 9, '#ffd23f'); hudText(g, 'A', bx - 3, top - 8 + Math.round(Math.sin(time * 6)), INK); } }
 
   // HUD

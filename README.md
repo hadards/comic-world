@@ -14,11 +14,11 @@ python -m http.server 8080   # then open http://localhost:8080
 **Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right, SWAP / BAG / MAP at the top of the screen. Portrait turns into a handheld-console layout.
 
 ## Story so far (round 1)
-- **Chapter 0, the Kitchen:** the heist.
+- **Chapter 0, the Kitchen:** the heist, told as a 4-panel comic in our own drawing style.
 - **Chapter 1, Home Street:** Barak alone. Help the neighbour get her dog out of her jammed garden, and dodge the bike lane.
 - **Chapter 2, the Park:** apple tree → baker → bread → goose → Eitan's magnifying glass. Eitan joins and can see July's paw prints and hidden bones.
 
-Each family member has a power: Barak kicks his football, Eitan uses his magnifying glass. Progress saves in the browser.
+Each family member has a power: Barak kicks his football, Eitan uses his magnifying glass. A goal tag and an arrow always show what to do next. Progress saves in the browser.
 
 ## Code
 | File | What it does |
@@ -32,7 +32,7 @@ Each family member has a power: Barak kicks his football, Eitan uses his magnify
 | `src/util.js` | Pixel drawing helpers and item icons |
 
 ## Art pipeline
-Characters are pixel sprites generated from our hand-drawn comic characters, then cleaned onto a true pixel grid. Big dialogue portraits are the original drawings.
+Characters are pixel sprites generated from our hand-drawn comic characters, then cleaned onto a true pixel grid. Big dialogue portraits are the original drawings, and the opening comic panels were made with the same family cartoon style.
 - `tools/gen-sheet.mjs <character> <out.png>`: 4x4 walk sheet (down, left, right, up) for a family member.
 - `tools/gen-img.mjs <out.png> <shape> <prompt.txt> <refs...>`: ground paintings, props sheets, NPCs and scenes (prompts in `tools/prompts/`).
 - `tools/cut-sheet.py` and `tools/cut-props.py`: cut the background away, snap to a pixel grid at game size, reduce the palette.
