@@ -1,6 +1,7 @@
 // Small drawing and math helpers shared by every module.
 export const INK = '#1a1030';
-export const W = 400, H = 225; // the game renders at this pixel resolution and is scaled up
+export let W = 400; export const H = 225; // the game renders at this pixel resolution and is scaled up
+export function setAspect(a) { W = Math.round(H * Math.max(4 / 3, Math.min(480 / 225, a)) / 2) * 2; } // 300 to 480 wide
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -43,7 +44,7 @@ export const ICON = {
   bread: patSprite(['..XXXXXX..', '.XbbbbbbX.', 'XbwbBbwbbX', 'XbbbbBbbbX', 'XBbbbbbbBX', '.XBBBBBBX.', '..XXXXXX..'], IK),
   magnifier: patSprite(['.XXXX....', 'XssssX...', 'XswssX...', 'XssssX...', 'XssssX...', '.XXXXBX..', '.....XBX.', '......XBX', '.......XX'], IK),
   ball: patSprite(['.XXX.', 'XoXoX', 'XXoXX', 'XoXoX', '.XXX.'], IK),
-  whisk: patSprite(['.XXX.', 'XoXoX', 'XoXoX', 'XoXoX', '.XoX.', '..X..', '..B..', '..B..', '..X..'], IK),
+  controller: patSprite(['.XXXXXXXXX.', 'XkkkkkkkkkX', 'XkSkkkkkykX', 'XSSSkkkgkrX', 'XkSkXXXkskX', '.XXX...XXX.'], IK),
   laptop: patSprite(['.XXXXXXX.', '.XsssssX.', '.XsssssX.', '.XXXXXXX.', 'XoooooooX', 'XXXXXXXXX'], IK),
   headphones: patSprite(['..XXXXX..', '.X.....X.', 'X.......X', 'X.......X', 'XkX...XkX', 'XkX...XkX', '.X.....X.'], IK),
   paw: patSprite(['.y.y.', 'y...y', '.yyy.', '.yyy.'], IK),

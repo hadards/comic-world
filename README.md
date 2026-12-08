@@ -11,7 +11,7 @@ python -m http.server 8080   # then open http://localhost:8080
 ```
 
 **Keyboard:** arrows / WASD move · Shift run · Space or E talk / use power · Tab or Q swap character · I backpack · M town map · Esc close
-**Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right, SWAP / BAG / MAP at the top of the screen. Portrait turns into a handheld-console layout.
+**Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right. Held sideways, the game fills the screen edge to edge. Held upright, it turns into a handheld console with SWAP / BAG / MAP under the screen, and the opening comic stacks its speech bubbles under the pictures. Add `?touch` to the address to preview the phone layout on a computer.
 
 ## Story so far (round 1)
 - **Chapter 0, the Kitchen:** the heist, told as a 4-panel comic in our own drawing style.

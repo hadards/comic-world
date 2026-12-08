@@ -1,5 +1,5 @@
 // Boot: load every image, size the screen, wire up input and run the frame loop.
-import { load } from './util.js';
+import { load, setAspect, W, H } from './util.js';
 import { audioOn, toggleMute } from './audio.js';
 import { initInput, on } from './input.js';
 import * as ui from './ui.js';
@@ -7,7 +7,7 @@ import * as game from './game.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('cv');
-const coarse = matchMedia('(pointer: coarse)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches || /[?&]touch/.test(location.search); // ?touch previews the phone layout on a desktop
 document.documentElement.classList.toggle('coarse', coarse);
 
 const IMAGES = [
@@ -19,17 +19,21 @@ const IMAGES = [
 ];
 
 function layout() {
-  const vw = innerWidth, vh = innerHeight, port = coarse && vh > vw;
+  const cs = getComputedStyle($('app')), px = k => parseFloat(cs[k]) || 0;
+  const vw = innerWidth - px('paddingLeft') - px('paddingRight'), vh = innerHeight - px('paddingTop') - px('paddingBottom'), port = vh > vw;
   document.documentElement.classList.toggle('port', port);
   document.documentElement.classList.toggle('land', !port);
-  let w;
-  if (port) w = vw - 16;
-  else w = Math.min(vw - 24, (vh - (coarse ? 16 : 64)) * 16 / 9);
-  const h = w * 9 / 16, dpr = Math.min(3, devicePixelRatio || 1);
+  let w, h;
+  if (port) { setAspect(4 / 3); w = vw; h = w * 3 / 4; } // upright: a taller screen spans the width, controls below
+  else if (coarse) { setAspect(vw / vh); h = Math.min(vh, vw * H / W); w = h * W / H; } // phone on its side: edge to edge
+  else { setAspect(16 / 9); w = Math.min(vw - 24, (vh - 64) * 16 / 9); h = w * 9 / 16; } // desktop: a framed 16:9 screen
+  game.resize();
+  const dpr = Math.min(3, devicePixelRatio || 1);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  $('wrap').style.setProperty('--u', w / 100 + 'px'); // overlay sizes scale with the screen
+  $('wrap').style.setProperty('--u', Math.min(w, h * 16 / 9) / 100 + 'px'); // overlay sizes scale with the screen
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   (port ? $('body') : $('app')).appendChild($('pad'));
+  (port ? $('body') : $('wrap')).append($('hudBtns'), $('mute')); // upright: SWAP / BAG / MAP sit on the console body
 }
 
 function start(fromSave) {
@@ -70,7 +74,7 @@ function start(fromSave) {
     try {
       game.update(dt); game.draw(cv);
       const playing = game.isPlaying();
-      if (playing !== shownHud) { shownHud = playing; $('wrap').classList.toggle('nohud', !playing); }
+      if (playing !== shownHud) { shownHud = playing; document.documentElement.classList.toggle('nohud', !playing); }
       const gl = playing && !game.inCutscene() && !ui.talking() && !ui.panelOpen() ? game.goal() : null;
       ui.setGoal(gl ? gl.text : null);
     } catch (e) { console.error(e); } // one bad frame must not stop the game

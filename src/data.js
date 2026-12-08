@@ -74,26 +74,27 @@ export const PLACES = [ // the town map
 
 // The opening comic: 4 painted panels. Coordinates are fractions of the panel image (x, y from the top left).
 // Beat types: caption, speech, shout, whisper, thought (July only), sfx. tail = the point the bubble aims at.
+// who = the speaker's name, shown when an upright phone stacks the bubbles under the picture.
 export const HEIST = [
   { img: 'assets/scenes/heist1.webp', from: 'scale(1.12) translate(0, 0)', to: 'scale(1) translate(0, -3%)', beats: [
     { type: 'caption', text: 'Saturday morning.', x: 0.12, y: 0.06 },
-    { type: 'speech', text: 'Pancakes in five minutes! And NOBODY touches my whisk.', x: 0.18, y: 0.16, tail: [0.17, 0.27] },
-    { type: 'speech', text: 'Relax. Nobody wants your whisk.', x: 0.42, y: 0.27, tail: [0.37, 0.4] },
-    { type: 'speech', text: 'Fun fact: this pancake has 212 bubbles.', x: 0.62, y: 0.13, tail: [0.55, 0.32] },
-    { type: 'speech', text: "I'm going out to play football!", x: 0.84, y: 0.17, tail: [0.85, 0.38] }] },
+    { who: 'Einav', type: 'speech', text: 'Pancakes in five minutes! And NOBODY touches my game controller.', x: 0.18, y: 0.16, tail: [0.17, 0.27] },
+    { who: 'Hadar', type: 'speech', text: 'Relax. Nobody wants your controller.', x: 0.42, y: 0.27, tail: [0.37, 0.4] },
+    { who: 'Eitan', type: 'speech', text: 'Fun fact: this pancake has 212 bubbles.', x: 0.62, y: 0.13, tail: [0.55, 0.32] },
+    { who: 'Barak', type: 'speech', text: "I'm going out to play football!", x: 0.84, y: 0.17, tail: [0.85, 0.38] }] },
   { img: 'assets/scenes/heist2.webp', from: 'scale(1) translate(0, 0)', to: 'scale(1.1) translate(-2%, 0)', beats: [
     { type: 'caption', text: 'But someone else was hungry too...', x: 0.8, y: 0.07 },
-    { type: 'whisper', text: 'Heh heh. Shiny things.', x: 0.17, y: 0.48, tail: [0.33, 0.24] },
-    { type: 'thought', text: '...Squirrel.', x: 0.76, y: 0.36, tail: [0.58, 0.55] }] },
+    { who: 'The Squirrel', type: 'whisper', text: 'Heh heh. Shiny things.', x: 0.17, y: 0.48, tail: [0.33, 0.24] },
+    { who: 'July', type: 'thought', text: '...Squirrel.', x: 0.76, y: 0.36, tail: [0.58, 0.55] }] },
   { img: 'assets/scenes/heist3.webp', shake: true, from: 'scale(1.1) translate(-3%, 0)', to: 'scale(1) translate(0, -2%)', beats: [
     { type: 'sfx', text: 'YOINK!', x: 0.64, y: 0.47, rot: -10 },
-    { type: 'shout', text: 'MY WHISK!', x: 0.13, y: 0.11, tail: [0.15, 0.27] },
-    { type: 'shout', text: 'MY. LAPTOP.', x: 0.34, y: 0.17, tail: [0.36, 0.38] },
-    { type: 'shout', text: 'My magnifying glass!', x: 0.55, y: 0.1, tail: [0.52, 0.32] },
-    { type: 'shout', text: 'My headphones!!', x: 0.8, y: 0.15, tail: [0.73, 0.36] }] },
+    { who: 'Einav', type: 'shout', text: 'MY CONTROLLER!', x: 0.13, y: 0.11, tail: [0.15, 0.27] },
+    { who: 'Hadar', type: 'shout', text: 'MY. LAPTOP.', x: 0.34, y: 0.17, tail: [0.36, 0.38] },
+    { who: 'Eitan', type: 'shout', text: 'My magnifying glass!', x: 0.55, y: 0.1, tail: [0.52, 0.32] },
+    { who: 'Erez', type: 'shout', text: 'My headphones!!', x: 0.8, y: 0.15, tail: [0.73, 0.36] }] },
   { img: 'assets/scenes/heist4.webp', from: 'scale(1.1) translate(0, 0)', to: 'scale(1) translate(0, -4%)', beats: [
     { type: 'sfx', text: 'ZOOM!', x: 0.44, y: 0.5, rot: -6 },
-    { type: 'thought', text: 'Squirrel. Mine.', x: 0.62, y: 0.3, tail: [0.66, 0.57] },
-    { type: 'speech', text: 'Uh... I might have left the gate open.', x: 0.4, y: 0.13, tail: [0.22, 0.27] },
+    { who: 'July', type: 'thought', text: 'Squirrel. Mine.', x: 0.62, y: 0.3, tail: [0.66, 0.57] },
+    { who: 'Barak', type: 'speech', text: 'Uh... I might have left the gate open.', x: 0.4, y: 0.13, tail: [0.22, 0.27] },
     { type: 'caption', text: 'EINAV, from the kitchen: "Everybody split up! Barak, follow July!"', x: 0.8, y: 0.1 }] },
 ];

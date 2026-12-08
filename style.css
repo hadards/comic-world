@@ -15,6 +15,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 #wrap { position: relative; line-height: 0; box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--paper), 0 10px 40px rgba(0, 0, 0, .6); overflow: hidden; }
+.coarse.land #wrap { box-shadow: none; }
 #cv { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 #loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 12px; line-height: 1.6; background: var(--night); padding: 20px; text-align: center; }
 
@@ -26,7 +27,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* dialogue: a paper box with the speaker's drawing popping out of the left edge and a name tag on top */
 #dlg { position: absolute; left: 50%; bottom: 3.5%; z-index: 5; transform: translateX(-50%); width: 88%; min-height: calc(var(--u) * 11.5); line-height: 1.3; cursor: pointer;
-  padding: calc(var(--u) * 1.9) calc(var(--u) * 3) calc(var(--u) * 1.6) calc(var(--u) * 16); background: var(--paper); color: var(--ink);
+  padding: max(16px, calc(var(--u) * 1.9)) calc(var(--u) * 3) calc(var(--u) * 1.6) calc(var(--u) * 16); background: var(--paper); color: var(--ink);
   border: max(3px, calc(var(--u) * .4)) solid var(--ink); border-radius: calc(var(--u) * 1.4); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink); animation: dlgin .16s ease-out; }
 @keyframes dlgin { from { transform: translate(-50%, 12%); opacity: 0; } }
 #dlg.thought { border-radius: calc(var(--u) * 6); background: #fff; }
@@ -35,7 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #dlg .pf.px { image-rendering: pixelated; background-color: #9bd47a; }
 #dlg.thought .pf { background-color: #ffe9a8; }
 #dlg .tx { min-width: 0; }
-#dlg b { position: absolute; left: calc(var(--u) * 14.5); top: calc(var(--u) * -2.1); font-family: var(--display); font-weight: 400; letter-spacing: 1px; line-height: 1.2;
+#dlg b { position: absolute; left: calc(var(--u) * 14.5); top: -.9em; font-family: var(--display); font-weight: 400; letter-spacing: 1px; line-height: 1.2;
   font-size: max(15px, calc(var(--u) * 2.3)); color: #fff; background: var(--shell); border: max(2px, calc(var(--u) * .3)) solid var(--ink); padding: 0 .5em; transform: rotate(-2deg); -webkit-text-stroke: .5px var(--ink); }
 #dlg.thought b { background: var(--blue); }
 #dlg p { margin: 0; font-size: max(14px, calc(var(--u) * 2.4)); }
@@ -49,7 +50,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #goal span { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-left: 0; padding: .15em .6em; }
 #goal.new { animation: goalin .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes goalin { from { transform: translateX(-30%) scale(.8); opacity: 0; } }
-.nohud #hudBtns, .nohud #goal { display: none; }
+.nohud #hudBtns, .nohud #goal, .nohud #pad { display: none !important; }
 
 /* the opening comic */
 #comic { position: absolute; inset: 0; z-index: 6; overflow: hidden; background: #fff; line-height: 1.15; cursor: pointer; }
@@ -57,23 +58,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes flash { to { opacity: 0; } }
 #comic.shake .cpage img { animation: shake .4s steps(2) 2; }
 @keyframes shake { 25% { translate: -1% .5%; } 50% { translate: 1% -.5%; } 75% { translate: -.5% -.5%; } }
+.cframe { position: absolute; inset: 0; overflow: hidden; }
 .cpage { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 2; transform-origin: 50% 0; }
+#comic .strip { display: none; }
 .cpage img { display: block; width: 100%; height: 100%; }
 .cpage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cpage .bubs { position: absolute; inset: 0; }
 .tl { fill: #fff; stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .tl.shout { fill: #fff36b; }
 .tl.whisper { stroke-dasharray: 5 4; }
-.cb { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); width: max-content; max-width: 25%; text-align: center; color: var(--ink);
-  font-size: max(12px, calc(var(--u) * 2.15)); background: #fff; border: max(2px, calc(var(--u) * .35)) solid var(--ink); border-radius: 2em; padding: .5em .95em;
+.cb { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); width: max-content; max-width: 21%; text-align: center; color: var(--ink);
+  font-size: max(11px, calc(var(--u) * 1.7)); background: #fff; border: max(2px, calc(var(--u) * .3)) solid var(--ink); border-radius: 2em; padding: .4em .85em;
   animation: pop .28s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { from { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(.3); opacity: 0; } }
 .cb .r { visibility: hidden; }
 .cb.thought { border-radius: 50%; padding: .9em 1.2em; font-style: italic; }
 .cb.whisper { border-style: dashed; font-style: italic; }
-.cb.shout { --rot: -3deg; background: #fff36b; border-radius: .5em; font-family: var(--display); letter-spacing: 1px; font-size: max(15px, calc(var(--u) * 2.9)); box-shadow: calc(var(--u) * .4) calc(var(--u) * .4) 0 var(--ink); }
-.cb.caption { --rot: -1.5deg; background: var(--gold); border-radius: 0; font-family: var(--display); letter-spacing: 1px; font-size: max(13px, calc(var(--u) * 2.2)); max-width: 32%; text-align: left; box-shadow: calc(var(--u) * .4) calc(var(--u) * .4) 0 var(--ink); }
-.cb.sfx { background: none; border: 0; padding: 0; max-width: none; font-family: var(--display); letter-spacing: 2px; font-size: max(30px, calc(var(--u) * 7)); color: var(--gold);
+.cb.shout { --rot: -3deg; background: #fff36b; border-radius: .5em; font-family: var(--display); letter-spacing: 1px; font-size: max(13px, calc(var(--u) * 2.2)); box-shadow: calc(var(--u) * .4) calc(var(--u) * .4) 0 var(--ink); }
+.cb.caption { --rot: -1.5deg; background: var(--gold); border-radius: 0; font-family: var(--display); letter-spacing: 1px; font-size: max(12px, calc(var(--u) * 1.8)); max-width: 28%; text-align: left; box-shadow: calc(var(--u) * .4) calc(var(--u) * .4) 0 var(--ink); }
+.cb.sfx { background: none; border: 0; padding: 0; max-width: none; font-family: var(--display); letter-spacing: 2px; font-size: max(26px, calc(var(--u) * 6)); color: var(--gold);
   -webkit-text-stroke: max(1.5px, calc(var(--u) * .3)) var(--ink); text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink); }
 #comic .skip { position: absolute; left: 1.5%; bottom: 3%; z-index: 2; font-family: var(--pixel); font-size: max(8px, calc(var(--u) * 1.1)); line-height: 1; color: #fff; background: rgba(26, 16, 48, .75); border: 2px solid #fff; padding: .7em .8em; }
 #comic .nx { display: none; position: absolute; right: 2%; bottom: 3%; font-family: var(--pixel); font-size: max(10px, calc(var(--u) * 1.6)); color: var(--ink); background: var(--gold); border: 2px solid var(--ink); padding: .3em .45em .15em; animation: blink 1s steps(2) infinite; }
@@ -161,10 +164,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .coarse.land #bA { right: calc(22px + env(safe-area-inset-right, 0px)); bottom: 62px; }
 .coarse.land #bB { right: calc(100px + env(safe-area-inset-right, 0px)); bottom: 26px; }
 .port #app { justify-content: flex-start; background: var(--shell); }
-.port #wrap { margin-top: 12px; }
+.port #wrap { margin-top: 0; box-shadow: 0 3px 0 var(--ink), 0 6px 0 var(--paper); }
 #body { display: none; }
 .port #body { display: block; position: relative; flex: 1; width: 100%; }
 .port .dpad { left: 8%; top: 50%; transform: translateY(-50%); }
 .port #bA { right: 8%; top: calc(50% - 56px); }
 .port #bB { right: calc(8% + 76px); top: calc(50% - 10px); }
+.port #hudBtns { top: 54px; left: 50%; right: auto; transform: translateX(-50%); gap: 10px; }
+.port .mini, .port #mute { font-size: 10px; padding: 8px 12px; border-radius: 999px; background: var(--ink); box-shadow: 0 3px 0 rgba(26, 16, 48, .5); }
+.port #mute { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); right: 14px; }
 .port #logo { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-family: var(--display); font-size: 26px; letter-spacing: 2px; color: var(--paper); -webkit-text-stroke: 1px var(--ink); text-shadow: 3px 3px 0 var(--ink); }
+
+/* upright phone: the title and the opening comic take the whole screen */
+.port #title, .port #comic { position: fixed; inset: 0; z-index: 20; }
+.port #title .tbg::after { background: linear-gradient(180deg, rgba(18, 12, 34, .85) 0%, rgba(18, 12, 34, .55) 45%, rgba(18, 12, 34, .2) 100%); }
+.port #title .tmain { left: 0; right: 0; top: 7%; transform: none; width: auto; justify-items: center; text-align: center; gap: 14px; }
+.port #title .logo { justify-items: center; }
+.port #title .l1 { font-size: 30px; }
+.port #title .l2 { font-size: min(64px, 15vw); text-align: center; }
+.port #title .l3 { font-size: 10px; }
+.port #title .row { justify-content: center; margin-top: 8px; }
+.port #title .big { font-size: 26px; }
+.port #title .tdog { right: 50%; transform: translateX(50%); height: 42%; bottom: -3%; animation: none; }
+.port #title .tthink { right: 8%; top: auto; bottom: 30%; font-size: 16px; }
+.port #comic { display: flex; flex-direction: column; background: var(--night); }
+.port #comic .cframe { position: relative; inset: auto; flex: 0 0 auto; width: 100%; aspect-ratio: 3 / 2; border-bottom: 4px solid var(--ink); box-shadow: 0 4px 0 var(--paper); }
+.port #comic .strip { display: flex; flex-direction: column; gap: 14px; flex: 1; overflow-y: auto; padding: 22px 16px 70px; }
+.port #comic .strip .cb { position: static; transform: none; max-width: none; width: auto; font-size: 18px; text-align: left; border-radius: 18px; padding: 10px 16px; animation: popin .25s cubic-bezier(.3, 1.6, .5, 1); }
+.port #comic .strip .cb.shout { font-size: 22px; transform: rotate(-1.5deg); }
+.port #comic .strip .cb.thought { border-radius: 40px; align-self: flex-end; }
+.port #comic .strip .cb.caption { border-radius: 0; font-size: 18px; }
+.port #comic .strip .cb[data-who]::before { content: attr(data-who); display: block; font-family: var(--display); font-style: normal; letter-spacing: 1px; font-size: 15px; color: var(--shell); }
+@keyframes popin { from { opacity: 0; translate: 0 12px; } }
+.port #comic .skip { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 10px; }
+.port #comic .nx { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }

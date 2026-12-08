@@ -38,7 +38,7 @@ export function card(title, sub) {
 }
 
 /* ---------- the opening comic: panels pan slowly, bubbles appear one by one on A / tap ---------- */
-const cm = $('comic'), cmPage = cm.querySelector('.cpage'), cmImg = cmPage.querySelector('img'), cmSvg = cmPage.querySelector('svg'), cmBubs = cmPage.querySelector('.bubs');
+const cm = $('comic'), cmPage = cm.querySelector('.cpage'), cmImg = cmPage.querySelector('img'), cmSvg = cmPage.querySelector('svg'), cmBubs = cmPage.querySelector('.bubs'), cmStrip = cm.querySelector('.strip');
 let cx = null; // { panels, pi, bi, b (beat), el, shown, res }
 export const comicActive = () => !!cx;
 export function comic(panels) {
@@ -48,7 +48,7 @@ function nextPanel() {
   const c = cx; c.pi++; c.bi = -1; c.b = null;
   if (c.pi >= c.panels.length) return endComic();
   const p = c.panels[c.pi];
-  cmBubs.innerHTML = ''; cmSvg.innerHTML = ''; cm.classList.remove('ready');
+  cmBubs.innerHTML = ''; cmStrip.innerHTML = ''; cmSvg.innerHTML = ''; cm.classList.remove('ready');
   cmPage.style.transition = 'none'; cmPage.style.transform = p.from; cmImg.src = p.img;
   cm.classList.remove('flash', 'shake'); void cm.offsetWidth; cm.classList.add('flash'); if (p.shake) cm.classList.add('shake');
   requestAnimationFrame(() => requestAnimationFrame(() => { cmPage.style.transition = 'transform 10s ease-out'; cmPage.style.transform = p.to; }));
@@ -61,9 +61,12 @@ function nextBeat() {
   const el = document.createElement('div'); el.className = 'cb ' + b.type;
   el.style.left = b.x * 100 + '%'; el.style.top = b.y * 100 + '%';
   if (b.rot) el.style.setProperty('--rot', b.rot + 'deg');
+  if (b.who) el.dataset.who = b.who;
   el.innerHTML = '<span class="t"></span><span class="r"></span>'; el.lastChild.textContent = b.text;
-  cmBubs.appendChild(el);
-  if (b.tail) drawTail(b);
+  const below = b.type !== 'sfx' && document.documentElement.classList.contains('port');
+  (below ? cmStrip : cmBubs).appendChild(el);
+  if (below) cmStrip.scrollTop = cmStrip.scrollHeight;
+  else if (b.tail) drawTail(b);
   c.b = b; c.el = el; c.shown = 0; cm.classList.remove('ready');
   if (b.type === 'sfx') { c.shown = b.text.length; render(); SFX.kick(); }
   if (b.type === 'shout') SFX.bonk();
@@ -81,7 +84,7 @@ export function comicNext() {
   const c = cx; if (!c || !c.b) return;
   if (c.shown < c.b.text.length) { c.shown = c.b.text.length; render(); cm.classList.add('ready'); } else nextBeat();
 }
-function endComic() { cm.hidden = true; cmBubs.innerHTML = ''; cmSvg.innerHTML = ''; const r = cx.res; cx = null; r(); }
+function endComic() { cm.hidden = true; cmBubs.innerHTML = ''; cmStrip.innerHTML = ''; cmSvg.innerHTML = ''; const r = cx.res; cx = null; r(); }
 export function skipComic() { if (cx) endComic(); }
 cm.addEventListener('pointerdown', e => { e.preventDefault(); comicNext(); });
 cm.querySelector('.skip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); skipComic(); });

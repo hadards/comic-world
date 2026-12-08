@@ -8,6 +8,7 @@ import { AREAS, CHARS, FOOT, TALL, HEIST } from './data.js';
 export const IMG = {}; // every loaded image, by path without folder/extension, e.g. 'sprites/barak', 'props/park/oak'
 const g = mk(W, H).getContext('2d'); // the low-res frame
 export const frame = g.canvas;
+export function resize() { if (frame.width !== W) frame.width = W; } // the view widens on wide phone screens
 
 /* ---------- persistent state ---------- */
 export const S = {}; // filled from freshState() or a save by main.js
@@ -370,7 +371,7 @@ export function travel(id) { if (mode === 'play' && !busy) fade(() => enterArea(
 function finishRound() {
   cutscene(async () => {
     await ui.say([{ who: 'eitan', text: "The prints go straight into the market. And I smell... cinnamon?" },
-      { who: 'barak', text: "The whisk is in there somewhere. Let's go!" },
+      { who: 'barak', text: "Einav's controller is in there somewhere. Let's go!" },
       { who: 'july', text: 'Market. Obviously.' }]);
     set('round1');
     const all = Object.values(AREAS).reduce((n, a) => n + a.treats.length, 0), got = Object.values(S.got).reduce((n, a) => n + a.filter(i => i < 100).length, 0);
@@ -527,5 +528,6 @@ function drawWorld() {
     R(g, x - 1, y - 1, 18, 18, t === S.lead ? '#ffd23f' : INK); R(g, x, y, 16, 16, '#2a2f5a');
     g.drawImage(im, Math.round(c.w / 2 - 8), 2, 16, 16, x, y, 16, 16);
   });
-  hudText(g, area.name.toUpperCase(), Math.round(W / 2 - area.name.length * 4), 6, '#ffffff');
+  const nameX = W < 360 ? W - 6 - area.name.length * 8 : Math.round(W / 2 - area.name.length * 4); // narrow upright screen: right-aligned
+  hudText(g, area.name.toUpperCase(), nameX, 6, '#ffffff');
 }
