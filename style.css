@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: max(3px, calc(var(--u) * .4)) solid var(--ink); border-radius: calc(var(--u) * 1.4); box-shadow: calc(var(--u) * .6) calc(var(--u) * .6) 0 var(--ink); animation: dlgin .16s ease-out; }
 @keyframes dlgin { from { transform: translate(-50%, 12%); opacity: 0; } }
 #dlg.thought { border-radius: calc(var(--u) * 6); background: #fff; }
-#dlg .pf { position: absolute; left: calc(var(--u) * 1.4); bottom: calc(var(--u) * 1.2); width: calc(var(--u) * 13); aspect-ratio: 1; border-radius: 50%; background-color: #cfe6ff; background-repeat: no-repeat;
+#dlg .pf { position: absolute; left: calc(var(--u) * 1.4); bottom: calc(var(--u) * 1.2); width: calc(var(--u) * 13); aspect-ratio: 1; border-radius: 50%; background-color: #cfe6ff; background-repeat: no-repeat; background-size: cover; background-position: center;
   border: max(3px, calc(var(--u) * .4)) solid var(--ink); box-shadow: 0 0 0 calc(var(--u) * .35) #fff, calc(var(--u) * .5) calc(var(--u) * .5) 0 calc(var(--u) * .35) var(--ink); transform: rotate(-4deg); }
 #dlg .pf.px { image-rendering: pixelated; background-color: #9bd47a; }
 #dlg.thought .pf { background-color: #ffe9a8; }

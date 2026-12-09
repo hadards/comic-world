@@ -20,7 +20,7 @@ function next() {
   shown = 0; dlg.hidden = false;
   dlg.classList.toggle('thought', !!s.thought);
   dlgPf.classList.toggle('px', !!s.px);
-  dlgPf.style.backgroundImage = `url(${s.img})`; dlgPf.style.backgroundSize = s.size; dlgPf.style.backgroundPosition = s.pos;
+  dlgPf.style.backgroundImage = `url(${s.img})`;
   dlgB.textContent = s.name; dlgP.textContent = '';
 }
 export const talking = () => !!cur;

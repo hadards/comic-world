@@ -10,17 +10,18 @@ export const CHARS = {
   hadar: { name: 'Hadar', power: 'hack', powerName: 'HACK' },
 };
 
-// dialogue portraits: the family's own drawings, the face centred in the round badge; NPCs use their pixel sprite
-const npcFace = (name, file, size = '112% auto', pos = '50% -8%') => ({ name, img: 'assets/sprites/npc/' + file + '.png', size, pos, px: true });
-const animal = (name, file) => npcFace(name, file, '86% auto', '50% 55%');
+// dialogue portraits: square face crops made by tools/make-faces.py (the family's drawings, NPC pixel sprites)
+const face = (name, file, more) => ({ name, img: 'assets/portraits/faces/' + file, ...more });
+const npcFace = (name, file) => face(name, file + '.png', { px: true });
+const animal = npcFace;
 export const SPEAKERS = {
-  barak: { name: 'BARAK', img: 'assets/portraits/barak_front.webp', size: '89%', pos: '50% -15%' },
-  eitan: { name: 'EITAN', img: 'assets/portraits/eitan_front.webp', size: '171%', pos: '50% 0%' },
-  einav: { name: 'EINAV', img: 'assets/portraits/einav_front.webp', size: '207%', pos: '50% 2%' },
-  hadar: { name: 'HADAR', img: 'assets/portraits/hadar_front.webp', size: '207%', pos: '50% 2%' },
-  erez: { name: 'EREZ', img: 'assets/portraits/erez_front.webp', size: '153%', pos: '50% 2%' },
-  july: { name: 'JULY (thinking)', img: 'assets/portraits/july_front.webp', size: '125%', pos: '50% 2%', thought: true },
-  grandma: { name: 'THE NEIGHBOUR', img: 'assets/portraits/walker3_front.webp', size: '290%', pos: '22% 0%' },
+  barak: face('BARAK', 'barak.webp'),
+  eitan: face('EITAN', 'eitan.webp'),
+  einav: face('EINAV', 'einav.webp'),
+  hadar: face('HADAR', 'hadar.webp'),
+  erez: face('EREZ', 'erez.webp'),
+  july: face('JULY (thinking)', 'july.webp', { thought: true }),
+  grandma: face('THE NEIGHBOUR', 'grandma.webp'),
   baker: npcFace('THE BAKER', 'baker'),
   goose: animal('THE GOOSE', 'goose_sit'),
   fruit: npcFace('THE FRUIT SELLER', 'fruit'),
