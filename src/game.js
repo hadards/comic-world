@@ -562,7 +562,7 @@ function drawWorld() {
   g.drawImage(ICON.bone, 40, 7); hudText(g, String(S.bones), 50, 6, '#fff6dc');
   g.drawImage(ICON.acorn, 76, 4); hudText(g, acornCount() + '/' + ACORNS_TOTAL, 86, 6, '#ffd23f');
   hudText(g, String(S.score).padStart(5, '0'), 132, 6, '#ffffff');
-  hudText(g, S.clock, W < 360 ? W - 46 : 180, 6, '#ffb070');
+  hudText(g, S.clock, 180, 6, '#ffb070');
   S.team.forEach((t, i) => { // team faces, leader highlighted
     const im = IMG['sprites/' + t], c = cell(im), x = 6 + i * 20, y = 18;
     R(g, x - 1, y - 1, 18, 18, t === S.lead ? '#ffd23f' : INK); R(g, x, y, 16, 16, '#2a2f5a');
