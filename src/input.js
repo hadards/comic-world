@@ -1,6 +1,6 @@
 // Keyboard and touch input. The game reads `input` every frame and gets button presses through `on`.
 export const input = { x: 0, y: 0, run: false };
-export const on = { a: () => {}, swap: () => {}, bag: () => {}, map: () => {}, back: () => {}, any: () => {} };
+export const on = { a: () => {}, swap: () => {}, bag: () => {}, map: () => {}, hint: () => {}, back: () => {}, any: () => {} };
 
 const keys = new Set();
 const pad = { x: 0, y: 0 };
@@ -25,6 +25,7 @@ export function initInput() {
     else if (key === 'tab' || key === 'q') on.swap();
     else if (key === 'i') on.bag();
     else if (key === 'm') on.map();
+    else if (key === 'h') on.hint();
     else if (key === 'escape') on.back();
   });
   addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); refresh(); });
@@ -59,4 +60,5 @@ export function initInput() {
   btn('bSwap', () => on.swap());
   btn('bBag', () => on.bag());
   btn('bMap', () => on.map());
+  btn('bHint', () => on.hint());
 }

@@ -121,6 +121,7 @@ export function hint(text) {
   const h = $('hint'); h.querySelector('p').textContent = text; h.hidden = false; SFX.blip();
   clearTimeout(hintTimer); hintTimer = setTimeout(() => { h.hidden = true; }, 7000);
 }
+export const nudgeHint = on => $('bHint').classList.toggle('nudge', on);
 const pops = [];
 export function stickerPop(st) {
   if (!st) return;

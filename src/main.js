@@ -40,7 +40,7 @@ function layout() {
   $('wrap').style.setProperty('--u', Math.min(w, h * 16 / 9) / 100 + 'px'); // overlay sizes scale with the screen
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   (port ? $('body') : $('app')).appendChild($('pad'));
-  (port ? $('body') : $('wrap')).append($('hudBtns'), $('mute')); // upright: SWAP / BAG / MAP sit on the console body
+  (port ? $('body') : $('wrap')).append($('hudBtns'), $('mute')); // upright: SWAP / BAG / MAP / HINT sit on the console body
 }
 
 function start(fromSave) {
@@ -59,6 +59,7 @@ function start(fromSave) {
   on.swap = () => game.swap();
   on.bag = () => { if (!game.isPlaying()) return; if (!$('bag').hidden) return ui.closePanels(); ui.closePanels(); ui.openBag(); };
   on.map = () => { if (!game.isPlaying()) return; if (!$('map').hidden) return ui.closePanels(); ui.closePanels(); ui.openMap(game.S, id => game.travel(id)); };
+  on.hint = () => game.askHint();
   on.back = () => { ui.skipComic(); ui.closePanels(); };
   document.querySelectorAll('.close').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ui.closePanels(); }));
   $('mute').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); $('mute').textContent = toggleMute() ? '♪ OFF' : '♪ ON'; });

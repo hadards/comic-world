@@ -38,7 +38,7 @@ export const ACORNS_TOTAL = Object.values(AREAS).reduce((n, a) => n + (a.acorns 
 const P = { x: 0, y: 0, dir: 'down', anim: 0, moving: false, inv: 0, kx: 0, ky: 0, dust: 0, cool: 0 };
 let area = null, ground = null, props = [], npcs = [], items = [], treats = [], secrets = [], acorns = [], bikes = [], parts = [], actors = [], crates = [], swoops = [];
 let trail = [], cam = { x: 0, y: 0 }, focus = null, shake = 0, time = 0, busy = 0, mode = 'title', lens = 0, bikeT = 2, exitCool = 0, banner = 0;
-let ball = null, snack = null, hackFx = 0, idle = 0, lastGoal = '';
+let ball = null, snack = null, hackFx = 0, idle = 0, lastGoal = '', arrowT = 0;
 export const isPlaying = () => mode === 'play';
 export const inCutscene = () => busy > 0;
 const ROW = { down: 0, left: 1, right: 2, up: 3 }, DIR = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -289,9 +289,18 @@ export function update(dt) {
   if (area.lanes) updateBikes(dt);
   exits();
   followCam(dt);
-  // July's hints: when the goal has not changed for a while, she has a thought about it
+  // the yellow arrow only shows after HINT; stuck on the same goal for a while, the HINT button wiggles
   const gl = story.goal();
-  if (gl && gl.text === lastGoal) { idle += dt; if (idle > 45 && gl.july) { ui.hint(gl.july); idle = -40; } } else { lastGoal = gl ? gl.text : ''; idle = 0; }
+  if (arrowT > 0) arrowT -= dt;
+  if (gl && gl.text === lastGoal) { idle += dt; if (idle > 45) ui.nudgeHint(true); }
+  else { lastGoal = gl ? gl.text : ''; idle = 0; arrowT = 0; ui.nudgeHint(false); }
+}
+// HINT: July has a thought about the next step and the yellow arrow points the way for a few seconds
+export function askHint() {
+  if (mode !== 'play' || busy || ui.talking()) return;
+  const gl = story.goal(); if (!gl) return;
+  if (gl.july) ui.hint(gl.july); else ui.toast(gl.text);
+  arrowT = 10; idle = 0; ui.nudgeHint(false);
 }
 const sprayOn = n => !n.off && (time + n.spray) % 4.5 < 1.6;
 function patrols(dt) {
@@ -542,7 +551,7 @@ function drawWorld() {
   for (const n of npcs) if (n.bubble && !n.hidden) bubble(g, n.bubble, n.x - cx, n.y - (n.z || 0) - cy - npcH(n) - 2, n.think);
   for (const c of bikes) if (c.bubble && Math.abs(c.x - P.x) < 120) bubble(g, c.bubble, c.x - cx, c.y - cy - 40);
   if (!busy && !ui.talking()) {
-    drawGoalArrow(cx, cy);
+    if (arrowT > 0) drawGoalArrow(cx, cy);
     const n = nearestTalk(), bob = Math.round(Math.sin(time * 6));
     if (n) { const top = n.y - (n.z || 0) - cy - npcH(n) - 4, bx = Math.round(n.x - cx); R(g, bx - 5, top - 10 + bob, 11, 11, INK); R(g, bx - 4, top - 9 + bob, 9, 9, '#ffd23f'); hudText(g, 'A', bx - 3, top - 8 + bob, INK); }
     else if (S.lead === 'hadar') { const h = nearestHack(); if (h) { const top = h.y - cy - npcH(h) - 6, bx = Math.round(h.x - cx); g.strokeStyle = '#78f0ff'; g.lineWidth = 1; for (let i = 0; i < 3; i++) if ((time * 3) % 1.2 > i * 0.3) { g.beginPath(); g.arc(bx, top + 4 + bob, 2 + i * 3, -2.4, -0.7); g.stroke(); } } }

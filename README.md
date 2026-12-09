@@ -10,8 +10,8 @@ Online: open the site's front page. Locally, serve the folder with any static se
 python -m http.server 8080   # then open http://localhost:8080
 ```
 
-**Keyboard:** arrows / WASD move · Shift run · Space or E talk / use power · Tab or Q swap character · I backpack · M town map · Esc close
-**Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right. Held sideways, the game fills the screen edge to edge. Held upright, it turns into a handheld console with SWAP / BAG / MAP under the screen, and the comic scenes stack their speech bubbles under the pictures. Add `?touch` to the address to preview the phone layout on a computer.
+**Keyboard:** arrows / WASD move · Shift run · Space or E talk / use power · Tab or Q swap character · I backpack · M town map · H hint · Esc close
+**Phone:** stick on the left, **A** (talk / power) and **B** (run) on the right. Held sideways, the game fills the screen edge to edge. Held upright, it turns into a handheld console with SWAP / BAG / MAP / HINT under the screen, and the comic scenes stack their speech bubbles under the pictures. Add `?touch` to the address to preview the phone layout on a computer.
 
 ## The story (one Saturday, morning to sunset)
 | Chapter | Place | What happens | Who joins | Power |
@@ -24,7 +24,7 @@ python -m http.server 8080   # then open http://localhost:8080
 | 5 | Tech Campus | A locked gate, sprinklers, robot mowers and a delivery robot with the laptop... and the Crow again | Hadar | **HACK** gadgets with her phone |
 | 6 | The Big Oak | The whole family moves the branch; the Squirrel has babies; the final fight uses all five powers | | |
 
-A GOAL tag and a yellow arrow always show the next step, and July has a thought about it if you stay stuck.
+A GOAL tag always names the next step. Press **HINT** (or H) and July has a thought about it while a yellow arrow points the way for a few seconds; if you stay stuck, the HINT button starts to wiggle.
 
 ## Collections
 - **Bones** (score and money): spend them at the market **hat stall**.

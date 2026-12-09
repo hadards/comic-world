@@ -1,5 +1,5 @@
 // The story: who stands where in each place, what they say, the puzzles, the next goal, and July's thoughts.
-// Every place has build() (people and things), enter() (arrival scenes), goal() (the next step: the GOAL tag, the yellow
+// Every place has build() (people and things), enter() (arrival scenes), goal() (the next step: the GOAL tag, the HINT
 // arrow and July's hint) and exit() (which ways are open), plus optional tick/look/snack/built/trails hooks.
 // Everything runs on the engine API E from game.js.
 import { E, acornCount, ACORNS_TOTAL } from './game.js';
