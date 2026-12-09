@@ -19,16 +19,24 @@ export function pat(c, x, y, rows, map) {
 }
 export function patSprite(rows, map) { const s = mk(rows[0].length, rows.length); pat(s.getContext('2d'), 0, 0, rows, map); return s; }
 
-// a pixel speech bubble on the low-res canvas, centred over x, bottom at y
+// a pixel speech bubble on the low-res canvas, centred over x, bottom at y. It stays fully on screen
+// and its tail always sits under the bubble, leaning toward the speaker.
 export function bubble(g, text, x, y, thought = false) {
+  if (x < -30 || x > W + 30) return; // the speaker is off screen
   g.font = '8px "Press Start 2P"'; g.textBaseline = 'top';
   const w = Math.ceil(g.measureText(text).width) + 8;
-  const bx = clamp(Math.round(x - w / 2), 2, W - w - 2), by = Math.round(y - 18);
+  const bx = clamp(Math.round(x - w / 2), 2, W - w - 2), by = clamp(Math.round(y - 18), 2, H - 22);
+  const tx = clamp(Math.round(x), bx + 3, bx + w - 4), lean = Math.sign(Math.round(x) - tx);
   R(g, bx, by, w, 14, INK); R(g, bx + 1, by + 1, w - 2, 12, '#fff');
-  if (thought) { R(g, Math.round(x) - 1, by + 15, 3, 2, INK); R(g, Math.round(x) + 1, by + 18, 2, 2, INK); }
-  else { R(g, Math.round(x) - 1, by + 14, 3, 2, INK); R(g, Math.round(x), by + 13, 1, 2, '#fff'); }
+  if (thought) { R(g, tx - 1, by + 15, 3, 2, INK); R(g, tx + 1 + lean * 2, by + 18, 2, 2, INK); }
+  else { R(g, tx - 1, by + 14, 3, 2, INK); R(g, tx + lean, by + 16, 2, 1, INK); R(g, tx, by + 13, 1, 2, '#fff'); }
   g.fillStyle = INK; g.fillText(text, bx + 4, by + 4);
 }
+// the action button's name: A on a phone, SPACE on a keyboard
+export const touchUI = () => document.documentElement.classList.contains('coarse');
+export const keyA = () => touchUI() ? 'A' : 'SPACE';
+// on a keyboard, "press A" in hints and toasts becomes "press SPACE"
+export const keyText = s => touchUI() ? s : s.replace(/\b(press|Press|then|tap|Tap) A\b/g, '$1 SPACE').replace(/\bA = /g, 'SPACE = ');
 export function hudText(g, t, x, y, col) {
   g.font = '8px "Press Start 2P"'; g.textBaseline = 'top';
   g.fillStyle = INK; g.fillText(t, x + 1, y + 1); g.fillStyle = col; g.fillText(t, x, y);

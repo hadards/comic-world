@@ -1,6 +1,6 @@
 // The game engine: state and saving, the world simulation (moving, colliding, powers, hazards), collecting, and drawing.
 // The story of every place (people, puzzles, goals) lives in story.js and plugs in through the E object at the bottom.
-import { W, H, INK, clamp, mk, R, oval, bubble, hudText, ICON, ITEMS, HAT } from './util.js';
+import { W, H, INK, clamp, mk, R, oval, bubble, hudText, keyA, ICON, ITEMS, HAT } from './util.js';
 import { SFX } from './audio.js';
 import { input } from './input.js';
 import * as ui from './ui.js';
@@ -553,7 +553,9 @@ function drawWorld() {
   if (!busy && !ui.talking()) {
     if (arrowT > 0) drawGoalArrow(cx, cy);
     const n = nearestTalk(), bob = Math.round(Math.sin(time * 6));
-    if (n) { const top = n.y - (n.z || 0) - cy - npcH(n) - 4, bx = Math.round(n.x - cx); R(g, bx - 5, top - 10 + bob, 11, 11, INK); R(g, bx - 4, top - 9 + bob, 9, 9, '#ffd23f'); hudText(g, 'A', bx - 3, top - 8 + bob, INK); }
+    if (n) { // the talk key over whoever you can talk to (A on a phone, SPACE on a keyboard), above any speech bubble
+      const top = n.y - (n.z || 0) - cy - npcH(n) - 4 - (n.bubble ? 17 : 0), k = keyA(); g.font = '8px "Press Start 2P"'; const kw = Math.ceil(g.measureText(k).width) + 3, bx = Math.round(n.x - cx - kw / 2) - 1;
+      R(g, bx, top - 10 + bob, kw + 2, 11, INK); R(g, bx + 1, top - 9 + bob, kw, 9, '#ffd23f'); hudText(g, k, bx + 2, top - 8 + bob, INK); }
     else if (S.lead === 'hadar') { const h = nearestHack(); if (h) { const top = h.y - cy - npcH(h) - 6, bx = Math.round(h.x - cx); g.strokeStyle = '#78f0ff'; g.lineWidth = 1; for (let i = 0; i < 3; i++) if ((time * 3) % 1.2 > i * 0.3) { g.beginPath(); g.arc(bx, top + 4 + bob, 2 + i * 3, -2.4, -0.7); g.stroke(); } } }
   }
 

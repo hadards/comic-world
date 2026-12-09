@@ -1,7 +1,7 @@
 // HTML overlays on top of the game canvas: dialogue box, comic scenes, goal tag, July's hints, sticker pop-ups, toasts,
 // chapter cards, the backpack (items, sticker album, hats), the hat stall, the town map, title and ending.
 import { SPEAKERS, PLACES, AREAS, STICKERS, HATS, TREASURES } from './data.js';
-import { ITEMS, ICON, HAT, INK } from './util.js';
+import { ITEMS, ICON, HAT, INK, keyText } from './util.js';
 import { SFX } from './audio.js';
 import { S, acornCount, ACORNS_TOTAL, wearHat, buyHat } from './game.js';
 
@@ -11,7 +11,7 @@ const dlg = $('dlg'), dlgP = dlg.querySelector('p'), dlgB = dlg.querySelector('b
 /* ---------- dialogue ---------- */
 let queue = [], cur = null, shown = 0, waiting = [];
 export function say(lines) {
-  return new Promise(res => { queue.push(...lines); waiting.push(res); if (!cur) next(); });
+  return new Promise(res => { queue.push(...lines.map(l => ({ ...l, text: keyText(l.text) }))); waiting.push(res); if (!cur) next(); });
 }
 function next() {
   cur = queue.shift();
@@ -33,7 +33,7 @@ dlg.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation
 
 /* ---------- toast + chapter card ---------- */
 let toastT = 0;
-export function toast(text, secs = 3) { const t = $('toast'); t.textContent = text; t.hidden = false; toastT = secs; }
+export function toast(text, secs = 3) { const t = $('toast'); t.textContent = keyText(text); t.hidden = false; toastT = secs; }
 export function card(title, sub) {
   const c = $('card'); c.querySelector('h2').textContent = title; c.querySelector('p').textContent = sub; c.hidden = false;
   return new Promise(res => setTimeout(() => { c.hidden = true; res(); }, 2300));
@@ -60,6 +60,13 @@ function nextPanel() {
 function nextBeat() {
   const c = cx, p = c.panels[c.pi]; c.bi++;
   const b = p.beats[c.bi]; if (!b) return nextPanel();
+  const el = placeBeat(b);
+  c.b = b; c.el = el; c.shown = 0; cm.classList.remove('ready');
+  if (b.type === 'sfx') { c.shown = b.text.length; render(); SFX.kick(); }
+  if (b.type === 'shout') SFX.bonk();
+}
+// a bubble on the picture (sideways / desktop) or in the list under it (phone upright)
+function placeBeat(b) {
   const el = document.createElement('div'); el.className = 'cb ' + b.type;
   el.style.left = b.x * 100 + '%'; el.style.top = b.y * 100 + '%';
   if (b.rot) el.style.setProperty('--rot', b.rot + 'deg');
@@ -68,10 +75,22 @@ function nextBeat() {
   const below = b.type !== 'sfx' && document.documentElement.classList.contains('port');
   (below ? cmStrip : cmBubs).appendChild(el);
   if (below) cmStrip.scrollTop = cmStrip.scrollHeight;
-  else if (b.tail) drawTail(b);
-  c.b = b; c.el = el; c.shown = 0; cm.classList.remove('ready');
-  if (b.type === 'sfx') { c.shown = b.text.length; render(); SFX.kick(); }
-  if (b.type === 'shout') SFX.bonk();
+  else { // nudge it inside the frame if it would stick out, and start the tail from where it ends up
+    const fr = cm.querySelector('.cframe').getBoundingClientRect(), pr = cmPage.getBoundingClientRect(), k = pr.width / cmPage.offsetWidth, m = 6, my = Math.max(6, fr.height * 0.06); // the slow pan can still move it a little
+    const hw = el.offsetWidth * k / 2, hh = el.offsetHeight * k / 2, px = pr.left + b.x * pr.width, py = pr.top + b.y * pr.height;
+    const dx = Math.max(0, fr.left + m - (px - hw)) - Math.max(0, px + hw - (fr.right - m)), dy = Math.max(0, fr.top + my - (py - hh)) - Math.max(0, py + hh - (fr.bottom - my));
+    const x = b.x + dx / pr.width, y = b.y + dy / pr.height;
+    el.style.left = x * 100 + '%'; el.style.top = y * 100 + '%';
+    if (b.tail) drawTail({ ...b, x, y });
+  }
+  return el;
+}
+// the phone turned mid-comic: put this panel's bubbles where the new layout wants them
+export function comicRelayout() {
+  const c = cx; if (!c || c.bi < 0) return;
+  const p = c.panels[c.pi]; cmBubs.innerHTML = ''; cmStrip.innerHTML = ''; cmSvg.innerHTML = '';
+  for (let i = 0; i <= c.bi && p.beats[i]; i++) { const el = placeBeat(p.beats[i]); el.style.animation = 'none'; if (i < c.bi) el.firstChild.textContent = p.beats[i].text, el.lastChild.textContent = ''; else c.el = el; }
+  if (c.b) render();
 }
 function drawTail(b) {
   const W = 1000, Hh = 667, x0 = b.x * W, y0 = b.y * Hh, x1 = b.tail[0] * W, y1 = b.tail[1] * Hh;
@@ -97,7 +116,7 @@ export function setGoal(text) {
   if (text === goalText) return;
   const el = $('goal'); goalText = text;
   if (!text) { el.hidden = true; return; }
-  el.querySelector('span').textContent = text; el.hidden = false;
+  el.querySelector('span').textContent = keyText(text); el.hidden = false;
   el.classList.remove('new'); void el.offsetWidth; el.classList.add('new');
 }
 
@@ -118,7 +137,7 @@ export function tick(dt) {
 /* ---------- July's hint bubble and sticker pop-ups ---------- */
 let hintTimer = 0;
 export function hint(text) {
-  const h = $('hint'); h.querySelector('p').textContent = text; h.hidden = false; SFX.blip();
+  const h = $('hint'); h.querySelector('p').textContent = keyText(text); h.hidden = false; SFX.blip();
   clearTimeout(hintTimer); hintTimer = setTimeout(() => { h.hidden = true; }, 7000);
 }
 export const nudgeHint = on => $('bHint').classList.toggle('nudge', on);

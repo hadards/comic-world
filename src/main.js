@@ -28,6 +28,7 @@ const IMAGES = [
 function layout() {
   const cs = getComputedStyle($('app')), px = k => parseFloat(cs[k]) || 0;
   const vw = innerWidth - px('paddingLeft') - px('paddingRight'), vh = innerHeight - px('paddingTop') - px('paddingBottom'), port = vh > vw;
+  const turned = document.documentElement.classList.contains('port') !== port;
   document.documentElement.classList.toggle('port', port);
   document.documentElement.classList.toggle('land', !port);
   let w, h;
@@ -41,6 +42,7 @@ function layout() {
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   (port ? $('body') : $('app')).appendChild($('pad'));
   (port ? $('body') : $('wrap')).append($('hudBtns'), $('mute')); // upright: SWAP / BAG / MAP / HINT sit on the console body
+  if (turned) ui.comicRelayout();
 }
 
 function start(fromSave) {

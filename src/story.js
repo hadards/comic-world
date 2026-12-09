@@ -6,6 +6,7 @@ import { E, acornCount, ACORNS_TOTAL } from './game.js';
 import * as ui from './ui.js';
 import { SFX, musicMood } from './audio.js';
 import { AREAS, HEIST, CROW1, CROW2, REVEAL, ENDING, SECRET } from './data.js';
+import { touchUI } from './util.js';
 
 export const OPENING = HEIST;
 const flag = k => E.flag(k), set = (k, v) => E.set(k, v), has = id => E.has(id), say = lines => ui.say(lines);
@@ -364,7 +365,7 @@ const PLACE = {
         j.bubble = 'SQUIRREL!'; j.think = true; await E.moveActor(j, 800, 200, 110);
         await say([{ who: 'barak', text: "JULY! Come back! ...Wow, she's fast." },
           { who: 'barak', text: 'Somebody must have seen which way she went. Maybe the neighbour across the street.' }]);
-        ui.toast('Walk with the arrows or the stick. A = talk / kick', 5);
+        ui.toast((touchUI() ? 'Walk with the stick.' : 'Walk with the arrow keys.') + ' A = talk / kick', 5);
       });
     },
     goal() {
