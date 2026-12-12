@@ -582,9 +582,9 @@ function drawWorld() {
   hudText(g, String(S.score).padStart(5, '0'), 132, 6, '#ffffff');
   hudText(g, S.clock, 180, 6, '#ffb070');
   S.team.forEach((t, i) => { // team faces, leader highlighted
-    const im = IMG['sprites/' + t], h = headOf(im), x = 6 + i * 24, y = 18;
-    R(g, x - 1, y - 1, 22, 22, t === S.lead ? '#ffd23f' : INK); R(g, x, y, 20, 20, '#2a2f5a');
-    g.drawImage(im, h.x - 10, h.y, 20, 20, x, y, 20, 20);
+    const im = IMG['sprites/' + t], h = headOf(im), x = 6 + i * 28, y = 18; // 24 x 24: the whole head, hair to chin, for everyone
+    R(g, x - 1, y - 1, 26, 26, t === S.lead ? '#ffd23f' : INK); R(g, x, y, 24, 24, '#2a2f5a');
+    g.drawImage(im, h.x - 12, h.y, 24, 24, x, y, 24, 24);
   });
   if (banner > 0 && banner < 3) { // the place name, big, when you arrive
     g.globalAlpha = Math.min(1, banner, (3 - banner) * 3);

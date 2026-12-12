@@ -162,7 +162,7 @@ function screenFrames() { // the ad screen shows each family face in turn, with 
   return [...E.S.team, 'july'].map(id => {
     const c = mk(base.width, base.height), g = c.getContext('2d'), im = E.IMG['sprites/' + id], h = E.headOf(im);
     g.imageSmoothingEnabled = false; g.drawImage(base, 0, 0);
-    R(g, 2, 3, 18, 31, '#2a2f5a'); g.drawImage(im, h.x - 10, h.y, 20, 20, 3, 5, 16, 16); g.drawImage(ICON.heart, 8, 25);
+    R(g, 2, 3, 18, 31, '#2a2f5a'); g.imageSmoothingEnabled = true; g.drawImage(im, h.x - 12, h.y, 24, 24, 3, 5, 16, 16); g.imageSmoothingEnabled = false; g.drawImage(ICON.heart, 8, 25); // the whole head, a little soft like a real screen
     return c;
   });
 }

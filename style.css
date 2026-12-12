@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* goal tag, top left under the HUD */
-#goal { position: absolute; left: 1.4%; top: 20%; z-index: 3; display: flex; align-items: stretch; max-width: 52%; line-height: 1.2; pointer-events: none;
+#goal { position: absolute; left: 1.4%; top: 22%; z-index: 3; display: flex; align-items: stretch; max-width: 52%; line-height: 1.2; pointer-events: none;
   font-size: max(11px, calc(var(--u) * 1.75)); filter: drop-shadow(calc(var(--u) * .3) calc(var(--u) * .3) 0 var(--ink)); }
 #goal b { font-family: var(--pixel); font-weight: 400; font-size: .62em; background: var(--gold); color: var(--ink); padding: .55em .5em .3em; border: 2px solid var(--ink); display: grid; place-items: center; }
 #goal span { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-left: 0; padding: .15em .6em; }
