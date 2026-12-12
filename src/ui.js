@@ -222,6 +222,8 @@ const MAP_W = 384, MAP_H = 256, MK = 3; // map pixels (PLACES and ROADS use them
 const mapArt = new Image(); mapArt.src = 'assets/map/town.webp'; // painted with tools/map-layout.py and tools/prompts/town_map.txt
 const MAPPAW = patSprite(['.X.X.', 'X...X', '.XXX.', '.XXX.'], { X: '#5a2a14' });
 const FOG = { home: [8, 106, 124, 166], park: [124, 98, 222, 186], market: [120, 8, 226, 94], canals: [232, 0, 384, 102], campus: [236, 136, 384, 246], oak: [134, 184, 222, 244] }; // what the clouds cover
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3.1 6.5 7.1.9-5.2 4.9 1.4 7.1L12 17.5l-6.4 3.5 1.4-7.1L1.8 9l7.1-.9z" fill="#ffd23f" stroke="#1a1030" stroke-width="2" stroke-linejoin="round"/>'
+  + '<rect x="10.9" y="7.4" width="2.2" height="5.4" rx=".6" fill="#1a1030"/><rect x="10.9" y="14" width="2.2" height="2.2" rx=".6" fill="#1a1030"/></svg>'; // the story star with its !
 let mapRaf = 0;
 export function openMap(state, onPick, storyAt) {
   const cv = $('mapCv'), g = cv.getContext('2d'), box = $('mapPins'), seen = id => state.visited.includes(id);
@@ -232,8 +234,7 @@ export function openMap(state, onPick, storyAt) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pin' + (open ? '' : ' locked') + (here ? ' here' : '') + (story ? ' story' : '');
     b.style.left = (p.x / MAP_W * 100) + '%'; b.style.top = (p.y / MAP_H * 100) + '%';
     const acorns = all && open ? ` · <img alt="golden acorns" src="${icon('acorn')}">${found}/${all}` : '';
-    const star = mini => `<i class="star${mini ? ' mini' : ''}"><span>!</span></i>`;
-    const mark = here ? `<i class="marks"><i class="me"><img alt="" src="${(SPEAKERS[state.lead] || SPEAKERS.barak).img}"></i>${story ? star(true) : ''}</i>` : story ? star() : '';
+    const mark = here ? `<img class="me" alt="" src="${(SPEAKERS[state.lead] || SPEAKERS.barak).img}">` : story ? `<i class="star">${STAR}</i>` : ''; // where the story is, unless you are already there
     const say = here ? 'You are here' : open ? (story ? 'Story · Go' : 'Go') : story ? 'Story · walk there' : 'Not found yet';
     b.innerHTML = `${mark}<b>${open ? p.name : '???'}</b><em>${say}${acorns}</em>`;
     if (open && !here) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closePanels(); onPick(p.id); });

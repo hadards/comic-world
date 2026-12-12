@@ -120,14 +120,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pin.locked b { background: #e4ddd0; color: #6b5a48; }
 .pin.locked em { background: var(--ink); color: #cfc6e8; }
 .pin.here em { background: var(--shell); color: #fff; }
-.pin .marks { display: flex; align-items: flex-start; margin-bottom: 3px; }
-.pin .me { display: block; width: clamp(28px, 4.2vw, 46px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 3px solid var(--ink); background: #cfe6ff; box-shadow: 0 0 0 3px var(--gold); animation: mapBob .8s ease-in-out infinite alternate; }
-.pin .me img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pin .star { display: block; width: clamp(26px, 3.8vw, 42px); aspect-ratio: 1; margin-bottom: 2px; animation: mapPulse .9s ease-in-out infinite alternate;
-  filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
-.pin .star span { display: grid; place-items: center; width: 100%; height: 100%; padding-top: 14%; box-sizing: border-box; background: var(--gold); color: var(--ink); font-family: var(--display); font-size: clamp(13px, 2vw, 22px);
-  clip-path: polygon(50% 0, 63% 33%, 98% 36%, 71% 59%, 80% 95%, 50% 75%, 20% 95%, 29% 59%, 2% 36%, 37% 33%); }
-.pin .star.mini { width: clamp(20px, 2.8vw, 30px); margin: -6px 0 0 -8px; }
+/* plain round picture and a vector star: no clipping tricks, so phones' Safari draws them right */
+.pin .me { display: block; box-sizing: border-box; width: clamp(30px, 4.4vw, 48px); height: clamp(30px, 4.4vw, 48px); margin-bottom: 4px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--ink); background: #cfe6ff; box-shadow: 0 0 0 3px var(--gold); animation: mapBob .8s ease-in-out infinite alternate; }
+.pin .star { display: block; width: clamp(30px, 4.2vw, 46px); height: clamp(30px, 4.2vw, 46px); margin-bottom: 1px; animation: mapPulse .9s ease-in-out infinite alternate; }
+.pin .star svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes mapBob { to { transform: translateY(-4px); } }
 @keyframes mapPulse { to { transform: scale(1.15) rotate(10deg); } }
 @media (prefers-reduced-motion: reduce) { .pin .me, .pin .star { animation: none; } }
