@@ -199,7 +199,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .port #comic .strip .cb.shout { font-size: 22px; transform: rotate(-1.5deg); }
 .port #comic .strip .cb.thought { border-radius: 40px; align-self: flex-end; }
 .port #comic .strip .cb.caption { border-radius: 0; font-size: 18px; }
-.port #comic .strip .cb[data-who]::before { content: attr(data-who); display: block; font-family: var(--display); font-style: normal; letter-spacing: 1px; font-size: 15px; color: var(--shell); }
+.port #comic .strip .cb[data-who]::before { content: attr(data-who); display: block; font-family: var(--display); font-style: normal; letter-spacing: 1px; font-size: 15px; color: var(--who, var(--shell)); }
+/* every speaker's name in their own colour, like a group chat */
+.cb[data-who="Barak"] { --who: #e8343c; } .cb[data-who="Eitan"] { --who: #d0620a; } .cb[data-who="Einav"] { --who: #8a4fd0; }
+.cb[data-who="Hadar"] { --who: #1f8a5a; } .cb[data-who="Erez"] { --who: #2f6fd8; } .cb[data-who="July"] { --who: #d6337f; } .cb[data-who="The Squirrel"] { --who: #7a5a3a; }
 @keyframes popin { from { opacity: 0; translate: 0 12px; } }
 .port #comic .skip { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 10px; }
 .port #comic .nx { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }
