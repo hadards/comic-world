@@ -6,6 +6,7 @@ import { input } from './input.js';
 import * as ui from './ui.js';
 import { AREAS, CHARS, FOOT, TALL, STICKERS, HATS } from './data.js';
 import * as story from './story.js';
+import * as extras from './extras.js';
 
 export const IMG = {}; // every loaded image, by path without folder/extension, e.g. 'sprites/barak', 'props/park/oak'
 const g = mk(W, H).getContext('2d'); // the low-res frame
@@ -81,7 +82,7 @@ export function enterArea(id, at) {
   bikes = []; actors = []; items = []; crates = []; swoops = []; parts = []; ball = null; snack = null; lens = 0; focus = null;
   P.x = at ? at.x : area.start.x; P.y = at ? at.y : area.start.y; P.dir = (at && at.dir) || area.start.dir || P.dir;
   trail = []; P.inv = 0; exitCool = 0.6; banner = 3;
-  npcs = []; story.build(id);
+  npcs = []; story.build(id); extras.build(id);
   cam.x = clamp(P.x - W / 2, 0, ground.width - W); cam.y = clamp(P.y - H / 2 - 10, 0, ground.height - H);
   mode = 'play'; save();
   story.enter(id);
@@ -258,7 +259,7 @@ export function update(dt) {
   patrols(dt);
   updateBall(dt);
   updateSwoops(dt);
-  story.tick(dt);
+  story.tick(dt); extras.tick(dt);
   if (snack) { snack.t += dt; if (snack.t > 9 && !snack.by) snack = null; }
   if (busy || ui.talking() || ui.panelOpen()) { P.moving = false; followCam(dt); return; }
 
@@ -347,6 +348,8 @@ function ambient(dt) {
     if (Math.random() < dt * 4) parts.push({ k: 'leaf', x: cam.x + Math.random() * W * 1.2, y: cam.y - 6, vx: -6 - Math.random() * 8, vy: 12 + Math.random() * 10, p: Math.random() * 6, life: 14, max: 14, col: Math.random() < 0.5 ? '#f28a2e' : '#ffd23f' });
     if (Math.random() < dt * 2) parts.push({ k: 'firefly', x: cam.x + Math.random() * W, y: cam.y + 40 + Math.random() * (H - 40), vx: 0, vy: 0, life: 4, max: 4, p: Math.random() * 6 });
   }
+  const nt = extras.night(); // fireflies come out at night, wherever there is grass
+  if (nt > 0.4 && S.area !== 'market' && S.area !== 'campus' && Math.random() < dt * 4 * nt) parts.push({ k: 'firefly', x: cam.x + Math.random() * W, y: cam.y + 40 + Math.random() * (H - 40), vx: 0, vy: 0, life: 4, max: 4, p: Math.random() * 6 });
   if (Math.random() < dt * 4) parts.push({ k: 'mote', x: cam.x + Math.random() * W, y: cam.y + Math.random() * H, vx: 4, vy: -3, life: 3, max: 3 });
   for (const n of npcs) if (n.spray && sprayOn(n) && Math.random() < dt * 30) parts.push({ k: 'water', x: n.x + (Math.random() - 0.5) * 4, y: n.y - 4, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 30, life: 0.6, max: 0.6 });
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -367,7 +370,7 @@ function updateBall(dt) {
   if (!b.hit) {
     b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.pow(0.35, dt); b.vy *= Math.pow(0.35, dt);
     b.vz -= 260 * dt; b.z = Math.max(0, b.z + b.vz * dt); if (b.z === 0 && b.vz < 0) b.vz = -b.vz * 0.45;
-    for (const n of npcs) if (n.kick && Math.abs(b.x - n.x) < (n.wide || 10) && b.y > n.y - (n.tall || 30) && b.y < n.y + 6) { b.hit = true; b.t = 0; b.vx = -b.vx * 0.3; b.vy = -b.vy * 0.3; SFX.bonk(); cutscene(() => n.kick()); break; }
+    for (const n of npcs) if (n.kick && Math.abs(b.x - n.x) < (n.wide || 10) && b.y > n.y - (n.tall || 30) && b.y < n.y + 6) { const v = { vx: b.vx, vy: b.vy }; b.hit = true; b.t = 0; b.vx = -b.vx * 0.3; b.vy = -b.vy * 0.3; SFX.bonk(); cutscene(() => n.kick(v)); break; }
     if (!b.hit && (blocked(b.x, b.y, true) || Math.hypot(b.vx, b.vy) < 12 || b.t > 1.6)) { b.hit = true; b.t = 0; if (wet(b.x, b.y)) splash(b.x, b.y, 5); }
   } else if (b.t > 0.35) {
     const dx = P.x - b.x, dy = P.y - 6 - b.y, L = Math.hypot(dx, dy); // pop back to Barak
@@ -520,7 +523,7 @@ function drawWorld() {
     if (a.sheet) drawSheet(a.sheet, a.dir, a.anim, a.path.length > 0, a.x, a.y - a.z); else if (a.img) drawImg(a.img, a.x, a.y - a.z, a.flip);
     if (a.carry) g.drawImage(ICON[a.carry], Math.round(a.x - 4), Math.round(a.y - a.z - (a.sheet ? cell(a.sheet).h : a.img ? a.img.height : 10) - 6));
   } });
-  if (ball) L.push({ y: ball.y, d: () => { shadow(ball.x, ball.y + 2, 3); g.drawImage(ICON.ball, Math.round(ball.x - 2), Math.round(ball.y - 3 - ball.z)); } });
+  if (ball) L.push({ y: ball.y, d: () => { shadow(ball.x, ball.y + 2, 4); g.drawImage(Math.floor(ball.t * (ball.hit ? 8 : 14)) % 2 ? ICON.ball2 : ICON.ball, Math.round(ball.x - 4), Math.round(ball.y - 6 - ball.z)); } }); // two frames: it rolls
   L.sort((a, b) => a.y - b.y).forEach(o => o.d());
 
   for (const s of swoops) { // the crow: a growing shadow first, then the dive
@@ -548,9 +551,11 @@ function drawWorld() {
 
   // lighting
   g.globalCompositeOperation = 'soft-light'; g.fillStyle = area.grade; g.fillRect(0, 0, W, H);
+  const nt = extras.night(); // after the story the day goes round: night turns everything blue and the lamps glow
+  if (nt > 0) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(70,80,150,${nt * 0.75})`; g.fillRect(0, 0, W, H); }
   g.globalCompositeOperation = 'screen';
-  for (let i = 0; i < 4; i++) { const x0 = ((i * 130 - cx * 0.3 + time * 6) % 560) - 80; g.fillStyle = `rgba(255,214,140,${area.rays + 0.03 * Math.sin(time * 0.7 + i)})`; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 40, 0); g.lineTo(x0 + 150, H); g.lineTo(x0 + 90, H); g.closePath(); g.fill(); }
-  for (const p of props) if (p.name === 'lamp' || p.name === 'canal_lamp') { const x = p.x - cx, y = p.y - 35 - cy; if (x < -40 || x > W + 40) continue; const gr = g.createRadialGradient(x, y, 1, x, y, 30); gr.addColorStop(0, 'rgba(255,220,130,.4)'); gr.addColorStop(1, 'rgba(255,220,130,0)'); g.fillStyle = gr; g.fillRect(x - 30, y - 30, 60, 60); }
+  for (let i = 0; i < 4; i++) { const x0 = ((i * 130 - cx * 0.3 + time * 6) % 560) - 80; g.fillStyle = `rgba(255,214,140,${(area.rays + 0.03 * Math.sin(time * 0.7 + i)) * (1 - nt)})`; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 40, 0); g.lineTo(x0 + 150, H); g.lineTo(x0 + 90, H); g.closePath(); g.fill(); }
+  for (const p of props) if (p.name === 'lamp' || p.name === 'canal_lamp') { const x = p.x - cx, y = p.y - 35 - cy; if (x < -40 || x > W + 40) continue; const r = 30 + nt * 16, gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(255,220,130,${0.4 + nt * 0.4})`); gr.addColorStop(1, 'rgba(255,220,130,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
   for (const p of parts) if (p.k === 'mote') { g.fillStyle = `rgba(255,240,190,${(p.life / p.max) * 0.8})`; g.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), 1, 1); }
   for (const p of parts) if (p.k === 'firefly') { const on = (0.5 + 0.5 * Math.sin(time * 5 + p.p)) * (p.life / p.max); g.fillStyle = `rgba(230,255,140,${on})`; g.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), 1, 1); g.fillStyle = `rgba(230,255,140,${on * 0.25})`; g.fillRect(Math.round(p.x - cx) - 1, Math.round(p.y - cy) - 1, 3, 3); }
   g.globalCompositeOperation = 'multiply';
@@ -619,13 +624,14 @@ function drawGoalArrow(cx, cy) {
 /* ---------- the engine API the story uses ---------- */
 export const E = {
   IMG, S, get P() { return P; }, get area() { return area; }, get npcs() { return npcs; }, get snack() { return snack; }, get crates() { return crates; },
-  get time() { return time; }, get busy() { return busy > 0; },
+  get time() { return time; }, get busy() { return busy > 0; }, get lens() { return lens; }, headOf,
   flag, set, save, wait, cutscene, moveActor, walkNpc, actor, give, take, addScore, addBones, sticker, giveHat, recover, join, hurt, swoop, puff, splash, burst, eatSnack, builtGap, enterArea, finish,
   has: id => S.inv.includes(id),
   npc: id => npcs.find(n => n.id === id),
   addNpc: n => { npcs.push(n); return n; },
   removeNpc: id => { npcs = npcs.filter(n => n.id !== id); },
   addItem: it => items.push(it),
+  particle: p => parts.push({ vx: 0, vy: 0, life: 1, max: 1, ...p }), // k: 'water' | 'spark' (with col) | 'dust' | ...
   removeActor: a => { actors = actors.filter(x => x !== a); },
   shake: s => { shake = s; },
   focus: (x, y) => { focus = x == null ? null : { x, y }; },

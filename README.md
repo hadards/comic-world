@@ -29,9 +29,18 @@ A GOAL tag always names the next step. Press **HINT** (or H) and July has a thou
 ## Collections
 - **Bones** (score and money): spend them at the market **hat stall**.
 - **Golden acorns**: 15 hidden around town, some only through Eitan's magnifier. Find them all for a secret ending.
-- **Sticker album**: 25 stickers for helping people and little achievements.
+- **Sticker album**: 34 stickers for helping people and little achievements.
 - **Hats**: 12 to wear, on whoever leads.
 - **Family treasures**: the four stolen things, as they come back.
+
+## Off the main story
+Things to find whenever you like, during the story or after it (BAG > **Finds** keeps track):
+- **July's stash**: 12 things July buried around town. Look for little dirt piles (and leaf piles on stone) and press A next to one to dig.
+- **Eitan's nature notebook**: 12 critters that only show up under Eitan's magnifier. Walk up to one and Eitan writes it down, with a fun fact.
+- **Barak's goal** in the park: kick the ball up into the net past the pigeon keeper.
+- **Errands**: the musician's lost sheet music (after you pay him a bone), the neighbour's reading glasses (ask her again after freeing her dog), a duckling hiding at the canals (after feeding the ducks).
+- **Hadar's hacks**: a water show from the park fountain, and the family's faces on the campus ad screen.
+- **Day and night**: after the ending the clock keeps running. At night the town turns blue, the lamps glow, fireflies come out and an owl sits in the park. The GOAL tag then lists what's still left to find.
 
 Progress saves in the browser.
 
@@ -41,11 +50,12 @@ Progress saves in the browser.
 | `src/main.js` | Loads images, sizes the screen, runs the frame loop |
 | `src/game.js` | The engine: state and saving, moving and colliding, powers, hazards, collecting, drawing |
 | `src/story.js` | Every place's people, dialogue, puzzles, goals and July's hints |
-| `src/data.js` | Characters, portraits, areas (props, walls, water, exits), stickers, hats, comic scripts |
+| `src/extras.js` | The side things: July's stash, the nature notebook, the park goal, errands, Hadar's extra hacks, day and night |
+| `src/data.js` | Characters, portraits, areas (props, walls, water, exits), stickers, hats, July's stash, critters, comic scripts |
 | `src/ui.js` | Dialogue, comic scenes, backpack, hat stall, town map, sticker pop-ups, title and ending |
 | `src/input.js` | Keyboard and touch controls |
 | `src/audio.js` | Synthesised chiptune sound effects and music |
-| `src/util.js` | Pixel drawing helpers, item icons and hats |
+| `src/util.js` | Pixel drawing helpers, item, stash and critter icons, hats |
 
 ## Art pipeline
 Characters are pixel sprites generated from our hand-drawn comic characters, then cleaned onto a true pixel grid. Big dialogue portraits are the original drawings, and the comic scenes were made in the same family cartoon style.

@@ -180,6 +180,15 @@ export const STICKERS = [
   { id: 'drysocks', name: 'Dry socks', text: 'Switched off the sprinklers.', src: 'props/campus/control_box' },
   { id: 'robot', name: 'Robot stopper', text: 'Stopped the delivery robot.', src: 'sprites/npc/robot' },
   { id: 'crowbuster', name: 'Crow buster', text: 'Chased the Crow away for good.', src: 'sprites/npc/crow_fly' },
+  { id: 'striker', name: 'Striker', text: 'Scored 3 goals past the pigeon keeper.', ic: 'ball' },
+  { id: 'stash', name: 'Buried treasure', text: "Dug up all of July's stash.", ic: 'bigbone' },
+  { id: 'naturalist', name: 'Nature buff', text: "Filled Eitan's nature notebook.", ic: 'butterfly' },
+  { id: 'encore', name: 'Encore!', text: "Found the musician's sheet music.", ic: 'sheet' },
+  { id: 'glasses', name: 'Biscuit time', text: "Found the neighbour's reading glasses.", ic: 'glasses' },
+  { id: 'duckling', name: 'Hide and seek', text: 'Found the duckling hiding behind a bush.', src: 'sprites/npc/duckling' },
+  { id: 'fountain', name: 'Water show', text: 'Hacked the park fountain.', src: 'props/park/fountain' },
+  { id: 'screen', name: 'Big screen', text: 'Put the family on the campus screen.', src: 'props/campus/screen' },
+  { id: 'owl', name: 'Night owl', text: 'Met the owl in the park at night.', ic: 'owl' },
   { id: 'acorns5', name: 'Acorn hunter', text: 'Found 5 golden acorns.', ic: 'acorn' },
   { id: 'acorns15', name: 'Golden squirrel', text: 'Found all 15 golden acorns.', src: 'sprites/npc/squirrel_big' },
   { id: 'bones', name: 'Good girl!', text: 'Picked up 50 bones.', ic: 'bone' },
@@ -197,6 +206,39 @@ export const HATS = [
   { id: 'crown', name: 'Crown', price: 15 }, { id: 'viking', name: 'Viking helmet', price: 15 },
   { id: 'chef', name: "Chef's hat", price: 0, how: 'A gift from Einav.' },
   { id: 'acorn', name: 'Golden acorn hat', price: 0, how: 'Find 10 golden acorns.' },
+];
+
+// side things to find, not part of the plot (extras.js)
+// July's stash: things July buried around town, under a dirt pile on grass or a leaf pile ('leaves') on stones.
+// mine = what the owner says when they dig up their own thing
+export const STASH = [
+  { id: 'sock', area: 'home', x: 130, y: 410, name: "Hadar's sock", text: 'Missing since spring. July looks very innocent.', owner: 'hadar', mine: 'My sock! I KNEW it was July.' },
+  { id: 'duck', area: 'home', x: 330, y: 162, name: 'Squeaky duck', text: 'It squeaks when you step on it. Mostly at night.' },
+  { id: 'tennis', area: 'park', x: 740, y: 192, name: 'Tennis ball', text: 'Extremely slobbery. Still bouncy.' },
+  { id: 'frisbee', area: 'park', x: 196, y: 392, name: 'Frisbee', text: 'Bite marks all the way around.' },
+  { id: 'remote', area: 'market', x: 60, y: 404, pile: 'leaves', name: 'TV remote', text: 'The whole family searched the sofa for a week.' },
+  { id: 'pancake', area: 'market', x: 690, y: 300, pile: 'leaves', name: 'Very old pancake', text: "One of Einav's. Vintage.", owner: 'einav', mine: 'One of my pancakes! July was saving it. Respect.' },
+  { id: 'key', area: 'canals', x: 130, y: 470, name: 'Spare key', text: 'So THAT is where it went.' },
+  { id: 'toycar', area: 'canals', x: 420, y: 480, name: "Barak's toy car", text: 'Still goes vroom. Slightly chewed.', owner: 'barak', mine: 'My toy car! I looked EVERYWHERE.' },
+  { id: 'brick', area: 'campus', x: 130, y: 360, name: "Erez's building brick", text: 'The one piece missing from his best build.', owner: 'erez', mine: 'My missing brick! Now I can finish my build.' },
+  { id: 'dino', area: 'campus', x: 640, y: 360, name: "Eitan's toy dinosaur", text: 'A T-rex. Scientifically accurate, says Eitan. Ish.', owner: 'eitan', mine: 'My T-rex! It survived. Like a true dinosaur.' },
+  { id: 'bigbone', area: 'oak', x: 560, y: 130, name: 'The Legendary Bone', text: 'Bigger than July. Nobody knows where she got it.' },
+  { id: 'slipper', area: 'oak', x: 690, y: 470, pile: 'leaves', name: 'One slipper', text: 'Nobody admits it is theirs.' },
+];
+// Eitan's nature notebook: critters that only show up under the magnifier. fly / crawl / hop = how they move
+export const CRITTERS = [
+  { id: 'ladybug', area: 'home', x: 230, y: 432, crawl: true, name: 'Ladybug', fact: 'A ladybug can eat up to fifty tiny bugs in one day.' },
+  { id: 'snail', area: 'home', x: 530, y: 164, crawl: true, name: 'Snail', fact: 'A snail has thousands of tiny teeth on its tongue.' },
+  { id: 'frog', area: 'park', x: 276, y: 168, hop: true, name: 'Frog', fact: 'Frogs drink water through their skin. No cup needed.' },
+  { id: 'bee', area: 'park', x: 560, y: 288, fly: true, name: 'Bee', fact: 'Bees dance to tell each other where the best flowers are.' },
+  { id: 'ants', area: 'market', x: 350, y: 402, crawl: true, name: 'Ants', fact: 'An ant can carry ten times its own weight. Some can carry even more!' },
+  { id: 'spider', area: 'market', x: 26, y: 290, name: 'Spider', fact: 'For its weight, spider silk is stronger than steel.' },
+  { id: 'dragonfly', area: 'canals', x: 640, y: 300, fly: true, name: 'Dragonfly', fact: 'Dragonflies were flying around before the dinosaurs!' },
+  { id: 'skater', area: 'canals', x: 300, y: 298, crawl: true, name: 'Pond skater', fact: 'Pond skaters walk on water. Their hairy feet never sink.' },
+  { id: 'butterfly', area: 'campus', x: 150, y: 122, fly: true, name: 'Butterfly', fact: 'Butterflies taste with their feet.' },
+  { id: 'beetle', area: 'campus', x: 600, y: 400, crawl: true, name: 'Beetle', fact: 'There are more kinds of beetles than any other animal on Earth.' },
+  { id: 'caterpillar', area: 'oak', x: 250, y: 428, crawl: true, name: 'Caterpillar', fact: 'Inside its chrysalis a caterpillar turns to goo, then into a butterfly.' },
+  { id: 'hedgehog', area: 'oak', x: 600, y: 474, name: 'Hedgehog', fact: 'A hedgehog has about five thousand spines.' },
 ];
 
 // The comic scenes: painted panels. Coordinates are fractions of the panel image (x, y from the top left).

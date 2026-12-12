@@ -7,6 +7,7 @@ import * as ui from './ui.js';
 import { SFX, musicMood } from './audio.js';
 import { AREAS, HEIST, CROW1, CROW2, REVEAL, ENDING, SECRET } from './data.js';
 import { touchUI } from './util.js';
+import * as extras from './extras.js';
 
 export const OPENING = HEIST;
 const flag = k => E.flag(k), set = (k, v) => E.set(k, v), has = id => E.has(id), say = lines => ui.say(lines);
@@ -393,7 +394,7 @@ const PLACE = {
       else E.addNpc({ id: 'branch', img: img('props/oak/branch'), x: 452, y: 500, solid: false, flat: true });
     },
     async enter() {
-      E.area.grade = flag('laptopStolen') ? 'rgba(255,110,120,.42)' : 'rgba(255,170,90,.48)'; // sunset once the finale is near
+      E.area.grade = flag('laptopStolen') && !flag('theEnd') ? 'rgba(255,110,120,.42)' : 'rgba(255,170,90,.48)'; // sunset once the finale is near
       if (!flag('parkIntro')) await E.cutscene(async () => {
         set('parkIntro'); E.setClock('10:30');
         await ui.card('Chapter 2 · 10:30', 'The Park');
@@ -711,6 +712,7 @@ export function enter(id) { const p = PLACE[id]; if (p.enter) p.enter(); }
 export function goal() {
   const p = here(), gl = p.goal ? p.goal() : null;
   if (gl) return gl;
+  if (flag('theEnd')) return extras.goal(); // free roaming: the things still to find
   const next = nextPlace(); if (!next || next === E.S.area) return null;
   const e = E.area.exits.find(x => x.to === next);
   return { text: `The story goes on at ${AREAS[next].name}. Use the MAP!`, at: e ? { x: (e.rect[0] + e.rect[2]) / 2, y: (e.rect[1] + e.rect[3]) / 2 } : null, july: 'Big paper map. MAP button. Honestly, humans.' };

@@ -44,7 +44,7 @@ export function hudText(g, t, x, y, col) {
 
 // small pixel icons drawn in code (items, HUD, hats)
 const IK = { X: INK, w: '#fff6dc', r: '#e8343c', R: '#a51c26', g: '#3f9b43', b: '#c98a45', B: '#8a5426', s: '#9fd8ff', S: '#5a6378', k: '#3a3a44', y: '#ffd23f', o: '#f2f2f2',
-  G: '#c98a1e', p: '#ff9ec4', P: '#8a4fd0', u: '#3a6bd0', n: '#5c3a1e', c: '#ffe7b0', O: '#f28a2e', e: '#c8ccd6' };
+  G: '#c98a1e', p: '#ff9ec4', P: '#8a4fd0', u: '#3a6bd0', n: '#5c3a1e', c: '#ffe7b0', O: '#f28a2e', e: '#c8ccd6', l: '#9ad04a', t: '#3fb3a8', T: '#1f6f6a' };
 export const ICON = {
   acorn: patSprite(['...X...', '..XnX..', '.XBBBX.', 'XBnBnBX', 'XXXXXXX', 'XyyyyGX', 'XywyyGX', '.XyyGX.', '..XGX..', '...X...'], IK),
   coin: patSprite(['.XXXXX.', 'XyyyyGX', 'XywyyGX', 'XyyGyGX', 'XyyyyGX', 'XGGGGGX', '.XXXXX.'], IK),
@@ -63,11 +63,41 @@ export const ICON = {
   apple: patSprite(['....gX...', '...XgX...', '.XXXXXXX.', 'XrrrrrrRX', 'XrwrrrrRX', 'XrrrrrrRX', 'XrrrrrRRX', '.XrrrRRX.', '..XXXXX..'], IK),
   bread: patSprite(['..XXXXXX..', '.XbbbbbbX.', 'XbwbBbwbbX', 'XbbbbBbbbX', 'XBbbbbbbBX', '.XBBBBBBX.', '..XXXXXX..'], IK),
   magnifier: patSprite(['.XXXX....', 'XssssX...', 'XswssX...', 'XssssX...', 'XssssX...', '.XXXXBX..', '.....XBX.', '......XBX', '.......XX'], IK),
-  ball: patSprite(['.XXX.', 'XoXoX', 'XXoXX', 'XoXoX', '.XXX.'], IK),
+  ball: patSprite(['..XXXX..', '.XooooX.', 'XookkooX', 'XkokkokX', 'XkoooekX', 'XooooeeX', '.XokkeX.', '..XXXX..'], IK),
+  ball2: patSprite(['..XXXX..', '.XokkeX.', 'XooooeeX', 'XkoooekX', 'XkokkokX', 'XookkooX', '.XooooX.', '..XXXX..'], IK), // the same ball upside down: swapping them makes it roll
   controller: patSprite(['.XXXXXXXXX.', 'XkkkkkkkkkX', 'XkSkkkkkykX', 'XSSSkkkgkrX', 'XkSkXXXkskX', '.XXX...XXX.'], IK),
   laptop: patSprite(['.XXXXXXX.', '.XsssssX.', '.XsssssX.', '.XXXXXXX.', 'XoooooooX', 'XXXXXXXXX'], IK),
   headphones: patSprite(['..XXXXX..', '.X.....X.', 'X.......X', 'X.......X', 'XkX...XkX', 'XkX...XkX', '.X.....X.'], IK),
   paw: patSprite(['.y.y.', 'y...y', '.yyy.', '.yyy.'], IK),
+  // side things to find (extras.js): dig spots, July's stash, Eitan's nature notebook, errands
+  mound: patSprite(['.....XoX.....', '....XXoXX....', '..XXbbbbbXX..', '.XbbBbbbBbbX.', 'XbBbbbBbbbBbX', '.XXXXXXXXXXX.'], IK),
+  hole: patSprite(['..XXXXXXXXX..', '.XnnnnnnnnnX.', 'XbnnnnnnnnnbX', '.XXXXXXXXXXX.'], IK),
+  duck: patSprite(['..XXX....', '.XyyyX...', '.XykyyXX.', '.XyyyyOOX', '..XyyyXX.', 'XXyyyyyX.', 'XyyyyyyyX', '.XyyyyyX.', '..XXXXX..'], IK),
+  sock: patSprite(['XXXXX...', 'XrrrX...', 'XwwwX...', 'XrrrX...', 'XwwwXX..', 'XrrrrrXX', 'XwwwwwwX', '.XXXXXX.'], IK),
+  tennis: patSprite(['.XXXX.', 'XlwllX', 'XwlllX', 'XlllwX', 'XllwlX', '.XXXX.'], IK),
+  brick: patSprite(['..X...X..', '.XrX.XrX.', 'XXXXXXXXX', 'XrrrrrrRX', 'XrrrrrrRX', 'XXXXXXXXX'], IK),
+  remote: patSprite(['XXXXX', 'XkrkX', 'XkkkX', 'XsksX', 'XkkkX', 'XsksX', 'XkkkX', 'XsksX', 'XXXXX'], IK),
+  toycar: patSprite(['...XXXX...', '..XssrrX..', '.XrrrrrrX.', 'XrrrrrrrRX', 'XXkkXXkkXX', '..XX..XX..'], IK),
+  dino: patSprite(['.....XXXX.', '....XgggkX', '....XggggX', '....XggXX.', '.XX.XgggX.', 'XggXggggX.', '.XgggggXX.', '..XgXgX...', '..XX.XX...'], IK),
+  slipper: patSprite(['..XXXXX...', '.XpwwwpXX.', 'XppwwwpppX', 'XppppppppX', '.XXXXXXXX.'], IK),
+  bigbone: patSprite(['.XX......XX.', 'XwwX....XwwX', 'XwwwXXXXwwwX', '.XwwwwwwwwX.', 'XwwwXXXXwwwX', 'XwwX....XwwX', '.XX......XX.'], IK),
+  frisbee: patSprite(['..XXXXX..', '.XuuuuuX.', 'XuusssuuX', '.XuuuuuX.', '..XXXXX..'], IK),
+  key: patSprite(['.XXX.....', 'XyyyXXXXX', 'XyXyyyyyX', 'XyyyXXyXX', '.XXX..X.X'], IK),
+  ladybug: patSprite(['.XXX.', 'XrkrX', 'XkrkX', '.XXX.'], IK),
+  snail: patSprite(['......X', '..XXX.X', '.XBbBXc', '.XbBbXc', 'XcccccX', '.XXXXX.'], IK),
+  frog: patSprite(['.XX.XX.', 'XwkXwkX', 'XgggggX', 'XgllglX', 'XXgggXX', 'X.XXX.X'], IK),
+  bee: patSprite(['..s.s..', '.XXXXX.', 'XykykyX', '.XXXXX.'], IK),
+  ants: patSprite(['n.n..n.n..n.n', '.n....n....n.', 'n.n..n.n..n.n'], IK),
+  spider: patSprite(['X.....X', '.X.k.X.', 'XXkkkXX', '.XkkkX.', 'X.X.X.X'], IK),
+  dragonfly: patSprite(['....t....', 'ss..t..ss', '.sssTsss.', 'ss..t..ss', '....t....', '....t....'], IK),
+  skater: patSprite(['X.....X', '.X...X.', '..kkk..', '.X...X.', 'X.....X'], IK),
+  butterfly: patSprite(['XX.X.XX', 'XOXkXOX', 'XOOkOOX', '.XOkOX.', 'XOOkOOX', '.XX.XX.'], IK),
+  beetle: patSprite(['X.XX.X', '.XkkX.', 'XPePPX', 'XPPePX', '.XPPX.', 'X.XX.X'], IK),
+  caterpillar: patSprite(['.XXXXXXX.', 'XlglglgkX', '.XXXXXXX.'], IK),
+  hedgehog: patSprite(['..XXXXX..', '.XBnBnBX.', 'XBnBnBnBX', 'XBnBnBccX', 'XnBnBcckX', '.XXXXXXX.'], IK),
+  sheet: patSprite(['XXXXXXXX', 'XwwwwwkX', 'XeeeeekX', 'XwwkwkkX', 'XeekeeeX', 'XwkkwwwX', 'XekeeeeX', 'XwwwwwwX', 'XXXXXXXX'], IK),
+  glasses: patSprite(['.XXX.XXX.', 'XswXXXssX', 'XssX.XssX', '.XXX.XXX.'], IK),
+  owl: patSprite(['.X.....X.', '.XX...XX.', '.XBBBBBX.', 'XBwwBwwBX', 'XBwkBkwBX', 'XBBBOBBBX', 'XBcBBBcBX', 'XBccBccBX', 'XBBcccBBX', '.XBBBBBX.', '..O...O..'], IK),
 };
 // hats sit on top of the head (shades sit on the eyes); drawn mirrored when facing left
 export const HAT = {
@@ -93,4 +123,5 @@ export const ITEMS = {
   controller: { name: "Einav's game controller", icon: 'controller', text: 'Level 99 is waiting. Einav checks it is still there every few minutes.' },
   headphones: { name: "Erez's headphones", icon: 'headphones', text: 'Slightly crow-scented. Erez does not care.' },
   laptop: { name: "Hadar's laptop", icon: 'laptop', text: 'Survived a squirrel, a robot and a crow. Still has 12% battery.' },
+  glasses: { name: "The neighbour's reading glasses", icon: 'glasses', text: 'Found in her garden. Only a magnifying glass could spot them.' },
 };

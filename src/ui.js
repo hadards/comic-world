@@ -1,6 +1,6 @@
 // HTML overlays on top of the game canvas: dialogue box, comic scenes, goal tag, July's hints, sticker pop-ups, toasts,
-// chapter cards, the backpack (items, sticker album, hats), the hat stall, the town map, title and ending.
-import { SPEAKERS, PLACES, AREAS, STICKERS, HATS, TREASURES } from './data.js';
+// chapter cards, the backpack (items, sticker album, finds, hats), the hat stall, the town map, title and ending.
+import { SPEAKERS, PLACES, AREAS, STICKERS, HATS, TREASURES, STASH, CRITTERS } from './data.js';
 import { ITEMS, ICON, HAT, INK, keyText } from './util.js';
 import { SFX } from './audio.js';
 import { S, acornCount, ACORNS_TOTAL, wearHat, buyHat } from './game.js';
@@ -178,6 +178,13 @@ export function openBag(tab = bagTab) {
         <li><img alt="" src="${icon('paw')}"><b>${secrets}</b><span>secret bones</span></li></ul>
       <h3>In the backpack</h3><ul class="items">${inv}</ul>
       <p class="hint">Items get used by themselves when you talk to the right person.${S.team.length > 1 ? ' SWAP changes who you play: everyone has a power.' : ''}</p>`;
+  } else if (tab === 'finds') { // July's stash and Eitan's nature notebook, from extras.js
+    const card = (got, ic, name, text, area) => got ? `<li><img alt="" src="${icon(ic)}"><b>${name}</b><span>${text}</span></li>` : `<li class="off"><i>?</i><b>???</b><span>Somewhere at ${AREAS[area].name}</span></li>`;
+    const has = k => !!S.flags[k], ns = STASH.filter(s => has('stash_' + s.id)).length, nc = CRITTERS.filter(c => has('note_' + c.id)).length;
+    body.innerHTML = `<h3>July's stash <em>${ns} / ${STASH.length}</em></h3><p class="hint">${keyText('July buried things all over town. Look for little dirt piles and leaf piles, then press A next to them.')}</p>
+      <ul class="album">${STASH.map(s => card(has('stash_' + s.id), s.id, s.name, s.text, s.area)).join('')}</ul>
+      <h3>Eitan's nature notebook <em>${nc} / ${CRITTERS.length}</em></h3><p class="hint">Little critters only show up under Eitan's magnifying glass. Walk up to them to write them down.</p>
+      <ul class="album">${CRITTERS.map(c => card(has('note_' + c.id), c.id, c.name, c.fact, c.area)).join('')}</ul>`;
   } else if (tab === 'album') {
     body.innerHTML = `<h3>Sticker album <em>${S.stickers.length} / ${STICKERS.length}</em></h3><ul class="album">${STICKERS.map(st => S.stickers.includes(st.id)
       ? `<li><img alt="" src="${stickerSrc(st)}"><b>${st.name}</b><span>${st.text}</span></li>` : `<li class="off"><i>?</i><b>???</b><span>${st.text}</span></li>`).join('')}</ul>`;
