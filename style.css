@@ -104,15 +104,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #bagList span { font-size: clamp(13px, 1.9vw, 18px); }
 #bagList .empty { font-size: 18px; }
 .hint { margin: auto 0 0; font-size: clamp(12px, 1.8vw, 16px); color: #6b5a48; }
-.mapbox { position: relative; flex: none; margin: 6px auto 0; }
-#mapCv { display: block; width: 100%; height: 100%; image-rendering: pixelated; border: 3px solid var(--ink); }
+/* the town map: a painting in a wooden frame, with signposts on top */
+.mapscroll { flex: none; overflow-x: auto; overflow-y: hidden; padding: 14px 16px 18px 12px; }
+.mapbox { position: relative; margin: 0 auto; }
+#mapCv { display: block; width: 100%; height: 100%; image-rendering: pixelated; border: 3px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 0 0 5px #b5773d, 0 0 0 8px var(--ink), 7px 7px 0 8px rgba(26, 16, 48, .3); }
+#mapNote { margin: 10px 0 0; text-align: center; }
 #mapPins { position: absolute; inset: 0; }
-.pin { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; background: none; border: 0; padding: 0; line-height: 1.1; }
-.pin b { font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: clamp(12px, 2vw, 20px); background: var(--paper); border: 3px solid var(--ink); padding: 0 6px; white-space: nowrap; }
-.pin em { font-style: normal; font-size: clamp(10px, 1.5vw, 14px); background: var(--gold); color: var(--ink); padding: 0 6px; white-space: nowrap; }
-.pin.locked b { background: #d8cfc0; color: #6b5a48; }
+.pin { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; background: none; border: 0; padding: 0; line-height: 1.1; cursor: pointer; }
+.pin.locked { cursor: default; }
+.pin b { font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: clamp(12px, 1.9vw, 20px); color: var(--ink); background: #fff3d6; border: 3px solid var(--ink); border-radius: 6px; padding: 0 7px; white-space: nowrap; box-shadow: 2px 2px 0 var(--ink); }
+.pin em { font-style: normal; font-size: clamp(9px, 1.35vw, 13px); background: var(--gold); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.pin em img { height: 1em; vertical-align: -2px; image-rendering: pixelated; }
+.pin:not(.locked):not(.here):hover b { background: #ffe39a; }
+.pin.locked b { background: #e4ddd0; color: #6b5a48; }
 .pin.locked em { background: var(--ink); color: #cfc6e8; }
 .pin.here em { background: var(--shell); color: #fff; }
+.pin .marks { display: flex; align-items: flex-start; margin-bottom: 3px; }
+.pin .me { display: block; width: clamp(28px, 4.2vw, 46px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 3px solid var(--ink); background: #cfe6ff; box-shadow: 0 0 0 3px var(--gold); animation: mapBob .8s ease-in-out infinite alternate; }
+.pin .me img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pin .star { display: block; width: clamp(26px, 3.8vw, 42px); aspect-ratio: 1; margin-bottom: 2px; animation: mapPulse .9s ease-in-out infinite alternate;
+  filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
+.pin .star span { display: grid; place-items: center; width: 100%; height: 100%; padding-top: 14%; box-sizing: border-box; background: var(--gold); color: var(--ink); font-family: var(--display); font-size: clamp(13px, 2vw, 22px);
+  clip-path: polygon(50% 0, 63% 33%, 98% 36%, 71% 59%, 80% 95%, 50% 75%, 20% 95%, 29% 59%, 2% 36%, 37% 33%); }
+.pin .star.mini { width: clamp(20px, 2.8vw, 30px); margin: -6px 0 0 -8px; }
+@keyframes mapBob { to { transform: translateY(-4px); } }
+@keyframes mapPulse { to { transform: scale(1.15) rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .pin .me, .pin .star { animation: none; } }
 
 /* title: the first comic panel behind a big comic logo, July peeking in from the right */
 #title { position: absolute; inset: 0; z-index: 8; overflow: hidden; background: var(--night); line-height: 1.1; }

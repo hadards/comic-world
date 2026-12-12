@@ -150,13 +150,21 @@ export const AREAS = {
   },
 };
 
-export const PLACES = [ // the town map (320 x 200)
-  { id: 'home', name: 'Home Street', x: 44, y: 112 },
-  { id: 'park', name: 'The Park', x: 132, y: 112 },
-  { id: 'market', name: 'The Market', x: 132, y: 40 },
-  { id: 'canals', name: 'The Canals', x: 238, y: 40 },
-  { id: 'campus', name: 'Tech Campus', x: 248, y: 132 },
-  { id: 'oak', name: 'The Big Oak', x: 132, y: 172 },
+export const PLACES = [ // the town map (assets/map/town.webp), in map pixels: 384 x 256
+  { id: 'home', name: 'Home Street', x: 64, y: 128 },
+  { id: 'park', name: 'The Park', x: 142, y: 136 },
+  { id: 'market', name: 'The Market', x: 171, y: 52 },
+  { id: 'canals', name: 'The Canals', x: 300, y: 64 },
+  { id: 'campus', name: 'Tech Campus', x: 310, y: 188 },
+  { id: 'oak', name: 'The Big Oak', x: 171, y: 214 },
+];
+// the painted paths between the places, for July's paw prints from you to the story
+export const ROADS = [
+  { a: 'home', b: 'park', pts: [[98, 153], [160, 153]] },
+  { a: 'park', b: 'market', pts: [[171, 144], [171, 92]] },
+  { a: 'market', b: 'canals', pts: [[222, 50], [240, 47], [288, 45]] }, // then along the quay
+  { a: 'canals', b: 'campus', pts: [[295, 100], [295, 150]] },
+  { a: 'park', b: 'oak', pts: [[171, 162], [171, 192]] },
 ];
 
 // the sticker album: earned by helping people and by little achievements

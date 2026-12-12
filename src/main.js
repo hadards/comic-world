@@ -64,7 +64,7 @@ function newGame() { const free = game.saveSlots().find(x => !x.s); if (free) sl
   on.a = () => { if (ui.comicActive()) return ui.comicNext(); if (!$('title').hidden) return ($('tContinue').hidden ? $('tNew') : $('tContinue')).dispatchEvent(new PointerEvent('pointerdown')); game.pressA(); };
   on.swap = () => game.swap();
   on.bag = () => { if (!game.isPlaying()) return; if (!$('bag').hidden) return ui.closePanels(); ui.closePanels(); ui.openBag(); };
-  on.map = () => { if (!game.isPlaying()) return; if (!$('map').hidden) return ui.closePanels(); ui.closePanels(); ui.openMap(game.S, id => game.travel(id)); };
+  on.map = () => { if (!game.isPlaying()) return; if (!$('map').hidden) return ui.closePanels(); ui.closePanels(); ui.openMap(game.S, id => game.travel(id), story.storyPlace()); };
   on.hint = () => game.askHint();
   on.back = () => { ui.skipComic(); ui.closePanels(); };
   document.querySelectorAll('.close').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); ui.closePanels(); }));

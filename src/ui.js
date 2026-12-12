@@ -1,9 +1,9 @@
 // HTML overlays on top of the game canvas: dialogue box, comic scenes, goal tag, July's hints, sticker pop-ups, toasts,
 // chapter cards, the backpack (items, sticker album, finds, hats), the hat stall, the town map, saved games, title and ending.
-import { SPEAKERS, PLACES, AREAS, STICKERS, HATS, TREASURES, STASH, CRITTERS } from './data.js';
-import { ITEMS, ICON, HAT, INK, keyText } from './util.js';
+import { SPEAKERS, PLACES, ROADS, AREAS, STICKERS, HATS, TREASURES, STASH, CRITTERS } from './data.js';
+import { ITEMS, ICON, HAT, INK, keyText, patSprite } from './util.js';
 import { SFX } from './audio.js';
-import { S, acornCount, ACORNS_TOTAL, wearHat, buyHat, currentSlot, saveNow } from './game.js';
+import { S, IMG, acornCount, ACORNS_TOTAL, wearHat, buyHat, currentSlot, saveNow } from './game.js';
 
 const $ = id => document.getElementById(id);
 const dlg = $('dlg'), dlgP = dlg.querySelector('p'), dlgB = dlg.querySelector('b'), dlgPf = dlg.querySelector('.pf');
@@ -217,43 +217,88 @@ export function openShop() {
   $('shop').hidden = false;
 }
 
-export function openMap(state, onPick) {
-  const cv = $('mapCv'), g = cv.getContext('2d'), Wm = 320, Hm = 200;
-  g.imageSmoothingEnabled = false;
-  drawTownMap(g, Wm, Hm, state);
-  const box = $('mapPins'); box.innerHTML = '';
+/* ---------- the town map: painted pixel art with signposts, you-are-here, the story star, July's paw prints to it, and clouds over places not found yet ---------- */
+const MAP_W = 384, MAP_H = 256, MK = 3; // map pixels (PLACES and ROADS use them); the canvas draws at 3x
+const mapArt = new Image(); mapArt.src = 'assets/map/town.webp'; // painted with tools/map-layout.py and tools/prompts/town_map.txt
+const MAPPAW = patSprite(['.X.X.', 'X...X', '.XXX.', '.XXX.'], { X: '#5a2a14' });
+const FOG = { home: [8, 106, 124, 166], park: [124, 98, 222, 186], market: [120, 8, 226, 94], canals: [232, 0, 384, 102], campus: [236, 136, 384, 246], oak: [134, 184, 222, 244] }; // what the clouds cover
+let mapRaf = 0;
+export function openMap(state, onPick, storyAt) {
+  const cv = $('mapCv'), g = cv.getContext('2d'), box = $('mapPins'), seen = id => state.visited.includes(id);
+  cv.width = MAP_W * MK; cv.height = MAP_H * MK; box.innerHTML = '';
   for (const p of PLACES) {
-    const open = state.visited.includes(p.id), here = state.area === p.id, all = (AREAS[p.id].acorns || []).length;
-    const found = (state.got[p.id] || []).filter(i => i >= 200).length;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pin' + (open ? '' : ' locked') + (here ? ' here' : '');
-    b.style.left = (p.x / Wm * 100) + '%'; b.style.top = (p.y / Hm * 100) + '%';
+    const open = seen(p.id), here = state.area === p.id, story = storyAt === p.id, all = (AREAS[p.id].acorns || []).length;
+    const found = (state.got[p.id] || []).filter(i => i >= 200 && i < 300).length;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pin' + (open ? '' : ' locked') + (here ? ' here' : '') + (story ? ' story' : '');
+    b.style.left = (p.x / MAP_W * 100) + '%'; b.style.top = (p.y / MAP_H * 100) + '%';
     const acorns = all && open ? ` · <img alt="golden acorns" src="${icon('acorn')}">${found}/${all}` : '';
-    b.innerHTML = `<b>${open ? p.name : '???'}</b><em>${here ? 'You are here' : open ? 'Go' : 'Not yet'}${acorns}</em>`;
+    const star = mini => `<i class="star${mini ? ' mini' : ''}"><span>!</span></i>`;
+    const mark = here ? `<i class="marks"><i class="me"><img alt="" src="${(SPEAKERS[state.lead] || SPEAKERS.barak).img}"></i>${story ? star(true) : ''}</i>` : story ? star() : '';
+    const say = here ? 'You are here' : open ? (story ? 'Story · Go' : 'Go') : story ? 'Story · walk there' : 'Not found yet';
+    b.innerHTML = `${mark}<b>${open ? p.name : '???'}</b><em>${say}${acorns}</em>`;
     if (open && !here) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closePanels(); onPick(p.id); });
     box.appendChild(b);
   }
+  const port = document.documentElement.classList.contains('port');
+  $('mapNote').textContent = 'Tap a place to go there.' + (storyAt && storyAt !== state.area ? " The gold star is where the story is: follow July's paw prints." : '')
+    + (PLACES.some(p => !seen(p.id)) ? ' Clouds hide places you have not found yet.' : '') + (port ? ' Swipe sideways to see the whole town.' : '');
   $('map').hidden = false;
-  const m = $('map'), cs = getComputedStyle(m), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 20, frame = m.querySelector('.mapbox');
-  const k = Math.min((m.clientWidth - parseFloat(cs.paddingLeft) * 2 - 6) / Wm, (m.clientHeight - m.querySelector('header').offsetHeight - pad) / Hm);
-  frame.style.width = Wm * k + 'px'; frame.style.height = Hm * k + 'px'; // the whole map fits, pins stay on their places
+  // a computer shows the whole map; an upright phone shows it full height and you swipe sideways, starting where you are
+  const m = $('map'), cs = getComputedStyle(m), frame = m.querySelector('.mapbox'), wrap = m.querySelector('.mapscroll');
+  const room = m.clientHeight - m.querySelector('header').offsetHeight - $('mapNote').offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 44;
+  const k = port ? Math.min(room / MAP_H, 2.6) : Math.min((m.clientWidth - parseFloat(cs.paddingLeft) * 2 - 30) / MAP_W, room / MAP_H);
+  frame.style.width = MAP_W * k + 'px'; frame.style.height = MAP_H * k + 'px';
+  const me = PLACES.find(p => p.id === state.area); wrap.scrollLeft = me ? me.x * k - wrap.clientWidth / 2 : 0;
+  const trail = pawTrail(state.area, storyAt), t0 = performance.now();
+  cancelAnimationFrame(mapRaf);
+  const tick = now => { if (m.hidden) return; paintMap(g, state, trail, (now - t0) / 1000); mapRaf = requestAnimationFrame(tick); };
+  mapRaf = requestAnimationFrame(tick);
 }
-function drawTownMap(g, W, H, state) {
-  let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const Rr = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
-  const disc = (cx, cy, rd, c) => { g.fillStyle = c; for (let y = -rd; y <= rd; y++) { const hw = Math.floor(Math.sqrt(rd * rd - y * y)); g.fillRect(cx - hw, cy + y, hw * 2 + 1, 1); } };
-  Rr(0, 0, W, H, '#6cbf4a'); for (let i = 0; i < 1400; i++) Rr(r() * W, r() * H, 1, 1, r() < .5 ? '#5aa83c' : '#82d35e');
-  Rr(186, 58, W - 186, 9, '#3b7dd8'); Rr(186, 58, W - 186, 2, '#6aa8f0'); Rr(292, 0, 9, H, '#3b7dd8'); Rr(292, 0, 2, H, '#6aa8f0'); // the canals
-  const road = (x1, y1, x2, y2, c2 = '#e3cc95') => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); for (const [c, w] of [['#a88d55', 9], [c2, 7]]) for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; Rr(x - w / 2, y - w / 2, w, w, c); } };
-  road(44, 112, 132, 112); road(132, 112, 132, 40); road(132, 40, 244, 40); road(244, 40, 244, 132); road(132, 112, 132, 172, state.flags.branchMoved ? '#e3cc95' : '#cdb587');
-  Rr(239, 54, 11, 16, '#b07a46'); // a bridge over the canal
-  if (!state.flags.branchMoved) { Rr(122, 140, 20, 5, INK); Rr(123, 141, 18, 3, '#8a5426'); } // the fallen branch
-  for (let i = 0; i < 4; i++) { Rr(16 + i * 14, 92, 12, 12, INK); Rr(17 + i * 14, 96, 10, 7, '#a14a36'); Rr(17 + i * 14, 93, 10, 3, '#c8502e'); } // home street
-  [[110, 96, 8], [154, 92, 7], [112, 128, 7]].forEach(([x, y, d]) => { disc(x, y, d + 1, INK); disc(x, y, d, '#2f7d32'); disc(x - 2, y - 2, d - 4, '#4aa04a'); }); // the park
-  disc(152, 126, 6, '#3b7dd8');
-  [[104, 22, '#c8324a'], [126, 18, '#f2c230'], [148, 22, '#2f8fd8']].forEach(([x, y, c]) => { Rr(x - 1, y - 1, 20, 14, INK); for (let i = 0; i < 6; i++) Rr(x + i * 3, y, 3, 6, i % 2 ? '#fff' : c); Rr(x, y + 6, 18, 6, '#8c5a3c'); }); // market stalls
-  [['#a14a36', 214], ['#2f6f52', 228], ['#e0d6c0', 242], ['#6a4a8a', 256]].forEach(([c, x]) => { Rr(x, 14, 13, 26, INK); Rr(x + 1, 15, 11, 24, c); Rr(x + 4, 18, 2, 3, '#9fd8ff'); Rr(x + 7, 18, 2, 3, '#9fd8ff'); }); // canal houses
-  Rr(222, 140, 52, 24, INK); Rr(223, 141, 50, 22, '#8e9aaf'); for (let y = 144; y < 160; y += 6) for (let x = 226; x < 270; x += 7) Rr(x, y, 5, 4, '#9fd8ff'); // tech campus
-  disc(132, 184, 14, INK); disc(132, 184, 13, '#2a6a28'); disc(128, 180, 7, '#3f8f3a'); Rr(130, 192, 4, 6, '#6a4422'); // the big oak
+function pawTrail(from, to) { // paw prints along the painted paths, on the shortest walk from here to the story
+  if (!to || to === from) return [];
+  const prev = { [from]: null }, q = [from];
+  while (q.length) { const a = q.shift(); if (a === to) break; for (const r of ROADS) { const b = r.a === a ? r.b : r.b === a ? r.a : null; if (b && !(b in prev)) { prev[b] = a; q.push(b); } } }
+  if (!(to in prev)) return [];
+  const legs = []; for (let b = to; prev[b]; b = prev[b]) { const a = prev[b], r = ROADS.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)); legs.unshift(r.a === a ? r.pts : [...r.pts].reverse()); }
+  const out = []; let side = 1;
+  for (const pts of legs) for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+    for (let s = 0; s < L; s += 6) { side = -side; out.push({ x: x0 + (x1 - x0) * s / L + nx * side * 2, y: y0 + (y1 - y0) * s / L + ny * side * 2 }); }
+  }
+  return out;
+}
+function paintMap(g, state, trail, t) {
+  const k = MK, disc = (cx, cy, r, c) => { g.fillStyle = c; for (let y = -r; y <= r; y++) { const hw = Math.floor(Math.sqrt(r * r - y * y)); g.fillRect((cx - hw) * k, (cy + y) * k, (hw * 2 + 1) * k, k); } };
+  g.imageSmoothingEnabled = true;
+  if (mapArt.complete && mapArt.naturalWidth) g.drawImage(mapArt, 0, 0, MAP_W * k, MAP_H * k); else { g.fillStyle = '#5aa83c'; g.fillRect(0, 0, MAP_W * k, MAP_H * k); }
+  g.imageSmoothingEnabled = false;
+  const br = IMG['props/oak/branch']; if (!state.flags.branchMoved && br) g.drawImage(br, 156 * k, 170 * k, 30 * k, 19 * k); // the fallen branch on the path to the Big Oak
+  const puffs = []; // puffy clouds over every place nobody has been to yet, drifting a little
+  PLACES.forEach((p, i) => {
+    if (state.visited.includes(p.id)) return;
+    const [x0, y0, x1, y1] = FOG[p.id], dx = Math.round(Math.sin(t * 0.7 + i * 1.7) * 2); let s = i * 97 + 13; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let y = y0 + 8; y < y1; y += 15) for (let x = x0 + 8; x < x1; x += 18) puffs.push([x + dx + Math.round(r() * 8 - 4), y + Math.round(r() * 6 - 3), 10 + Math.round(r() * 5)]);
+  });
+  puffs.forEach(([x, y, rd]) => disc(x, y, rd + 1, '#3a3550'));
+  puffs.forEach(([x, y, rd]) => disc(x, y, rd, '#c9d2e8'));
+  puffs.forEach(([x, y, rd]) => disc(x - 2, y - 2, rd - 3, '#fbfcff'));
+  const n = Math.floor(t * 9) % (trail.length + 12); // the paw prints walk along, over and over, into the clouds too
+  trail.forEach((p, i) => { if (i <= n) g.drawImage(MAPPAW, Math.round(p.x - 2.5) * k, Math.round(p.y - 2) * k, 5 * k, 4 * k); });
+  compass(g, k, disc, 30, 224);
+  const v = g.createRadialGradient(MAP_W * k / 2, MAP_H * k / 2, MAP_H * k * 0.45, MAP_W * k / 2, MAP_H * k / 2, MAP_W * k * 0.62); // old-map edges
+  v.addColorStop(0, 'rgba(60,30,0,0)'); v.addColorStop(1, 'rgba(60,30,0,.28)'); g.fillStyle = v; g.fillRect(0, 0, MAP_W * k, MAP_H * k);
+}
+function compass(g, k, disc, cx, cy) { // a compass rose in the wood
+  disc(cx, cy, 13, INK); disc(cx, cy, 12, '#f3e3c0'); disc(cx, cy, 9, '#e2c992');
+  const point = (a, len, w, c) => {
+    const ax = Math.cos(a), ay = Math.sin(a); g.beginPath();
+    g.moveTo((cx + ax * len) * k, (cy + ay * len) * k); g.lineTo((cx - ay * w) * k, (cy + ax * w) * k); g.lineTo((cx - ax * 2) * k, (cy - ay * 2) * k); g.lineTo((cx + ay * w) * k, (cy - ax * w) * k); g.closePath();
+    g.fillStyle = c; g.fill(); g.lineWidth = k * 0.8; g.strokeStyle = INK; g.stroke();
+  };
+  for (let i = 0; i < 4; i++) point(Math.PI / 4 + i * Math.PI / 2, 7, 2, '#c98a45');
+  point(0, 12, 3, '#fff6dc'); point(Math.PI / 2, 12, 3, '#fff6dc'); point(Math.PI, 12, 3, '#fff6dc'); point(-Math.PI / 2, 12, 3, '#e8343c');
+  disc(cx, cy, 1, INK);
+  g.font = `${5 * k}px "Press Start 2P"`; g.textAlign = 'center'; g.lineWidth = k * 1.6; g.strokeStyle = INK; g.strokeText('N', cx * k, (cy - 15) * k); g.fillStyle = '#fff'; g.fillText('N', cx * k, (cy - 15) * k);
 }
 
 /* ---------- saved games: three slots on this device, plus a backup file to move a game to another device ---------- */

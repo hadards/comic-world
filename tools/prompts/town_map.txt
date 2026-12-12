@@ -1,0 +1,14 @@
+Reference images: image 1 is a layout plan (flat colour blocks) for a world map, image 2 shows the six places of the same game as pixel art ground maps (top row: Home Street, The Park, The Market; bottom row: The Canals, Tech Campus, The Big Oak).
+Paint the world map of a small Dutch town in Eindhoven as a 16-bit pixel art overworld map, the kind of town map you open in the best SNES and GBA adventure games: seen from above at a slight angle (three-quarter view), tiny buildings with visible roofs and fronts, round trees with shadows, everything small, cosy and readable, crisp pixels with dark outlines, in exactly the pixel art style, outline darkness and palette feel of image 2.
+Follow the layout of image 1 exactly, same positions and sizes, and make every place a tiny version of how it looks in image 2:
+the coloured stripes at the top left are Dutch tulip fields in rows of red, yellow, pink and white tulips, and the grey dot next to them is a small traditional Dutch windmill;
+the brown block on the left with the dark strip under it is Home Street: one row of small red brick terraced houses with dark roofs and white window frames, little front gardens with hedges, a pale pavement and a grey street;
+the green square in the middle is The Park: lawns, a small pond with reeds, sandy paths in a cross, a round stone fountain where they meet, and round trees;
+the grey square at the top middle is The Market: a cobbled square with two rows of market stalls under striped red, yellow and white awnings, and a tall green market clock on a post in the middle (the dark block);
+the blue bands at the top right are The Canals: dark blue canal water with houseboats moored along the sides, rows of narrow tall Dutch canal houses in different colours with gables, brick quays, and a small wooden bridge across the canal;
+the pale grey square at the bottom right is Tech Campus: modern glass and steel office buildings with blue windows, smooth pale tiles, neat lawns, and dark solar panel trees (the dark circles);
+the oval at the bottom middle is The Big Oak: a sunny clearing with one huge, ancient, very wide oak tree in the middle, and a little creek winding down on the left;
+the dark green circles at the bottom left are a small wood of round trees;
+the sandy lines are winding sandy footpaths that connect the places, and the light grey line is a tiled footpath.
+Fill all the green grass in between with soft pixel grass texture, a few bushes, flowers and small trees, but keep the paths clear and easy to see.
+No text, no letters, no numbers, no labels, no signs with writing, no people, no animals, no cars, no frame, no border, no compass, no UI, no grid lines. Fill the whole image edge to edge.

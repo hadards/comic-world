@@ -692,6 +692,7 @@ const quiet = (id = E.S.area) => !!STARTS[id] && !STARTS[id]();
 const here = () => quiet() ? {} : PLACE[E.S.area] || {};
 const nextPlace = () => !flag('ch1') ? 'home' : !flag('eitanJoined') ? 'park' : !flag('controllerBack') ? 'market' : !flag('headphonesBack') ? 'canals'
   : !flag('laptopStolen') ? 'campus' : !flag('branchMoved') ? 'park' : !flag('theEnd') ? 'oak' : null;
+export const storyPlace = () => nextPlace(); // the gold star on the town map
 function wayTo(to) { // the exit to take from here on the shortest walk to another place
   const from = {}, q = [E.S.area]; from[E.S.area] = null;
   while (q.length) { const a = q.shift(); if (a === to) break; for (const x of AREAS[a].exits) if (!(x.to in from)) { from[x.to] = a; q.push(x.to); } }
