@@ -5,7 +5,7 @@
 export const CHARS = {
   barak: { name: 'Barak', power: 'kick', powerName: 'KICK' },
   eitan: { name: 'Eitan', power: 'lens', powerName: 'LOOK' },
-  einav: { name: 'Einav', power: 'snack', powerName: 'SNACK' },
+  einav: { name: 'Einav', power: 'snack', powerName: 'PANCAKE' },
   erez: { name: 'Erez', power: 'build', powerName: 'BUILD' },
   hadar: { name: 'Hadar', power: 'hack', powerName: 'HACK' },
 };
@@ -204,7 +204,6 @@ export const HATS = [
   { id: 'pirate', name: 'Pirate hat', price: 10 }, { id: 'cowboy', name: 'Cowboy hat', price: 10 },
   { id: 'bunny', name: 'Bunny ears', price: 12 }, { id: 'tophat', name: 'Top hat', price: 12 },
   { id: 'crown', name: 'Crown', price: 15 }, { id: 'viking', name: 'Viking helmet', price: 15 },
-  { id: 'chef', name: "Chef's hat", price: 0, how: 'A gift from Einav.' },
   { id: 'acorn', name: 'Golden acorn hat', price: 0, how: 'Find 10 golden acorns.' },
 ];
 

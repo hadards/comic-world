@@ -470,8 +470,8 @@ const PLACE = {
         { who: 'einav', text: "Well, I don't. Nobody leaves this market without my controller." },
         { who: 'barak', text: 'But July...' },
         { who: 'einav', text: "July is faster than all of us. We'll catch up. Team!" }]);
-      E.removeNpc('einav'); E.join('einav'); set('einavJoined'); E.giveHat('chef'); E.S.wear.einav = 'chef'; E.save();
-      ui.toast('EINAV JOINED! Her power: SNACK. Press A to drop a mini pancake. Animals cannot resist.', 6);
+      E.removeNpc('einav'); E.join('einav'); set('einavJoined'); E.save();
+      ui.toast('EINAV JOINED! Her power: PANCAKE. Press A to flip a pancake out of her pan. Animals come running for it.', 6);
     },
     async enter() {
       if (flag('mIntro')) return;
@@ -662,7 +662,7 @@ const PLACE = {
       if (flag('theEnd')) return null;
       if (!flag('crowNest')) {
         const c = crowNpc(), n = E.S.flags.crowHits || 0;
-        return { text: `Pancake down (Einav), then kick the Crow (Barak): ${n}/3`, at: crow && crow.mode === 'eat' ? c : null, july: 'Pancake down. Bird comes. Ball. Bonk.' };
+        return { text: `Flip a pancake (Einav), then kick the Crow (Barak): ${n}/3`, at: crow && crow.mode === 'eat' ? c : null, july: 'Pancake flies. Bird comes. Ball. Bonk.' };
       }
       if (!flag('lookNest')) return { text: 'Look closely at the nest (Eitan)', at: npc('nest'), july: 'Glasses boy. Look up. Find the trick.' };
       if (!flag('crowGone')) return { text: 'Hack the sprinkler box (Hadar)', at: npc('box'), july: 'Water. Bird. Bird hates water.' };

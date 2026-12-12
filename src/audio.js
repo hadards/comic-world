@@ -35,6 +35,7 @@ export const SFX = {
   join: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.12, 0, i * 0.1)); },
   gate: () => { tone(220, 0.15, 'sawtooth', 0.1, 120); },
   blip: () => tone(520 + Math.random() * 120, 0.025, 'square', 0.04),
+  flip: () => { tone(300, 0.14, 'triangle', 0.13, 520); tone(700, 0.05, 'square', 0.04, 0, 0.1); },
   snack: () => { tone(620, 0.06, 'square', 0.1, 300); tone(900, 0.08, 'triangle', 0.1, 0, 0.06); },
   build: () => { tone(110, 0.12, 'square', 0.22, -40); tone(160, 0.08, 'triangle', 0.15, 0, 0.08); },
   hack: () => { [880, 1175, 990, 1480, 1320].forEach((f, i) => tone(f, 0.05, 'square', 0.06, 0, i * 0.05)); },

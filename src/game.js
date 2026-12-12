@@ -32,6 +32,7 @@ function parse(raw) {
   try {
     const s = JSON.parse(raw); if (!s || typeof s !== 'object' || !s.area) return null;
     if (s.bones === undefined) s.bones = Object.values(s.got || {}).reduce((n, a) => n + a.filter(i => i < 100).length, 0); // saves from before bones were money
+    s.hats = (s.hats || []).filter(h => h !== 'chef'); for (const k in s.wear || {}) if (s.wear[k] === 'chef') delete s.wear[k]; // the chef's hat is gone
     return { ...freshState(), ...s };
   } catch (e) { return null; }
 }
@@ -54,7 +55,7 @@ export const ACORNS_TOTAL = Object.values(AREAS).reduce((n, a) => n + (a.acorns 
 const P = { x: 0, y: 0, dir: 'down', anim: 0, moving: false, inv: 0, kx: 0, ky: 0, dust: 0, cool: 0 };
 let area = null, ground = null, props = [], npcs = [], items = [], treats = [], secrets = [], acorns = [], bikes = [], parts = [], actors = [], crates = [], swoops = [];
 let trail = [], cam = { x: 0, y: 0 }, focus = null, shake = 0, time = 0, busy = 0, mode = 'title', lens = 0, bikeT = 2, exitCool = 0, banner = 0;
-let ball = null, snack = null, hackFx = 0, idle = 0, lastGoal = '', arrowT = 0;
+let ball = null, snack = null, flipT = 0, hackFx = 0, idle = 0, lastGoal = '', arrowT = 0;
 export const isPlaying = () => mode === 'play';
 export const inCutscene = () => busy > 0;
 const FOLLOW_GAP = 26; // pixels between family members walking in a line
@@ -161,7 +162,7 @@ export function pressA() {
   if (mode !== 'play' || busy || ui.panelOpen()) return;
   const n = nearestTalk();
   if (n && !(S.lead === 'hadar' && n.hack)) { faceTo(n); cutscene(() => n.talk()); return; } // Hadar hacks a gadget instead of chatting to it
-  ({ barak: kick, eitan: useLens, einav: dropSnack, erez: buildCrate, hadar: hack })[S.lead]();
+  ({ barak: kick, eitan: useLens, einav: flipPancake, erez: buildCrate, hadar: hack })[S.lead]();
 }
 function faceTo(n) { const dx = n.x - P.x, dy = n.y - P.y; P.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
 function kick() {
@@ -180,11 +181,18 @@ function reveal() {
   secrets.forEach(s => { if (Math.hypot(s.x - P.x, s.y - P.y) < 130) s.seen = true; });
   acorns.forEach(a => { if (a.how === 'look' && Math.hypot(a.x - P.x, a.y - P.y) < 130) a.seen = true; });
 }
-function dropSnack() {
-  if (P.cool > 0) return;
-  const d = DIR[P.dir];
-  snack = { x: Math.round(P.x + d[0] * 16), y: Math.round(P.y + d[1] * 12 + (d[1] ? 0 : 2)), t: 0, by: null };
-  P.cool = 0.6; SFX.snack(); puff(snack.x, snack.y, 4, '#ffe7b0');
+// Einav's power: she flips a pancake out of her pan. It spins through the air, lands a few steps ahead and steams, and animals come for it.
+const FLY = 0.55, PAN = 0.45; // seconds in the air; seconds the pan is out
+const panAt = () => { const d = DIR[P.dir]; return { x: P.x + (d[0] ? d[0] * 12 : 1), y: P.y + (d[1] > 0 ? 1 : 0) }; }; // the middle of the pan, in Einav's hands
+function flipPancake() {
+  if (P.cool > 0 || (snack && (snack.by || snack.fly > 0))) return; // not while one is in the air or being eaten
+  const d = DIR[P.dir], hand = panAt();
+  let k = 40; while (k > 10 && blocked(P.x + d[0] * k, P.y + d[1] * k * 0.8)) k -= 4; // as far as it can land on open ground
+  snack = { x: Math.round(P.x + d[0] * k), y: Math.round(P.y + d[1] * k * 0.8 + (d[1] ? 0 : 2)), t: 0, by: null, fly: FLY, x0: hand.x, y0: hand.y };
+  P.cool = 0.7; flipT = PAN; SFX.flip();
+}
+function landPancake() {
+  snack.fly = 0; SFX.snack(); puff(snack.x, snack.y, 5, '#ffe7b0');
   for (const n of npcs) if (n.lure && !snack.by && Math.hypot(n.x - snack.x, n.y - snack.y) < (n.lureR || 130)) n.lure(snack);
   story.onSnack(snack);
 }
@@ -276,7 +284,11 @@ export function update(dt) {
   updateBall(dt);
   updateSwoops(dt);
   story.tick(dt); extras.tick(dt);
-  if (snack) { snack.t += dt; if (snack.t > 9 && !snack.by) snack = null; }
+  if (snack) {
+    if (snack.fly > 0) { snack.fly -= dt; if (snack.fly <= 0) landPancake(); }
+    else { snack.t += dt; if (snack.t > 10 && !snack.by) { puff(snack.x, snack.y, 4, '#e9dcc0'); snack = null; } } // it goes cold
+  }
+  flipT = Math.max(0, flipT - dt);
   if (busy || ui.talking() || ui.panelOpen()) { P.moving = false; followCam(dt); return; }
 
   // player
@@ -471,6 +483,10 @@ function drawFamily(id, dir, anim, moving, x, y, bob = 0) {
   const hx = Math.round(x - c.w / 2 + a.x - h.width / 2), hy = Math.round(y - c.h + a.y + bob + (hat === 'shades' ? a.eye - 1 : 2 - h.height));
   if (dir === 'left') { g.save(); g.translate(hx + h.width, hy); g.scale(-1, 1); g.drawImage(h, 0, 0); g.restore(); } else g.drawImage(h, hx, hy);
 }
+function drawPan() { // Einav's frying pan, handle toward her; it jerks up as the pancake leaves it
+  const a = panAt(), up = flipT > PAN - 0.15 ? 3 : 0, mirror = P.dir === 'right', x = Math.round(a.x - (mirror ? 10 : 4)), y = Math.round(a.y - 22 - up);
+  if (mirror) { g.save(); g.translate(x + ICON.pan.width, y); g.scale(-1, 1); g.drawImage(ICON.pan, 0, 0); g.restore(); } else g.drawImage(ICON.pan, x, y);
+}
 function drawImg(im, x, y, flip) {
   const ix = Math.round(x - im.width / 2), iy = Math.round(y - im.height);
   if (flip) { g.save(); g.translate(ix + im.width, iy); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); } else g.drawImage(im, ix, iy);
@@ -515,10 +531,26 @@ function drawWorld() {
     if ((time * 2 + a.x * 0.1) % 2 < 0.5) { R(g, a.x + 3, a.y - 9 + b, 3, 1, 'rgba(255,240,160,.9)'); R(g, a.x + 4, a.y - 10 + b, 1, 3, 'rgba(255,240,160,.9)'); }
   }
   for (const it of items) { const ic = ICON[ITEMS[it.id] ? ITEMS[it.id].icon : it.id], b = it.drop ? -it.drop : Math.round(Math.sin(time * 3) * 1.5); shadow(it.x, it.y + 4, 4); g.drawImage(ic, Math.round(it.x - ic.width / 2), Math.round(it.y - ic.height + 2 + b)); if ((time * 2) % 2 < 0.3) R(g, it.x + 3, it.y - ic.height + b, 1, 1, '#fff'); }
-  if (snack) { shadow(snack.x, snack.y + 1, 4); g.drawImage(ICON.pancake, snack.x - 4, snack.y - 4); if (!snack.by && (time * 3) % 1 < 0.5) R(g, snack.x - 1, snack.y - 8, 2, 2, 'rgba(255,255,255,.7)'); }
+  if (snack && !(snack.fly > 0)) {
+    shadow(snack.x, snack.y + 1, 5); if (snack.by || snack.t < 8 || Math.floor(time * 8) % 2) g.drawImage(ICON.pancake, snack.x - 5, snack.y - 5); // blinks before it goes cold
+    if (!snack.by) for (let i = 0; i < 3; i++) { // steam: it smells good from far away
+      const ph = (time * 0.8 + i / 3) % 1, x = Math.round(snack.x - 3 + i * 3 + Math.sin(ph * 6 + i * 2) * 1.5), y = Math.round(snack.y - 6 - ph * 14);
+      g.globalAlpha = 0.95 * (1 - ph); R(g, x, y, 1, 3, '#fff'); g.globalAlpha = 1;
+    }
+  }
 
   const L = [];
-  L.push({ y: P.y, d: () => { shadow(P.x, P.y, 7); if (P.inv && Math.floor(time * 16) % 2) return; drawFamily(S.lead, P.dir, P.anim, P.moving, P.x, P.y, !P.moving && Math.floor(time * 1.6) % 2 ? 1 : 0); } });
+  L.push({ y: P.y, d: () => {
+    shadow(P.x, P.y, 7); if (P.inv && Math.floor(time * 16) % 2) return;
+    if (flipT > 0 && P.dir === 'up') drawPan(); // held in front of her: behind her back when she faces away
+    drawFamily(S.lead, P.dir, P.anim, P.moving, P.x, P.y, !P.moving && Math.floor(time * 1.6) % 2 ? 1 : 0);
+    if (flipT > 0 && P.dir !== 'up') drawPan();
+  } });
+  if (snack && snack.fly > 0) { // in the air: an arc out of the pan, turning over
+    const k = 1 - snack.fly / FLY, x = snack.x0 + (snack.x - snack.x0) * k, gy = snack.y0 + (snack.y - snack.y0) * k, z = 19 * (1 - k) + 22 * Math.sin(Math.PI * k);
+    const h = Math.max(1, Math.round(6 * Math.abs(Math.cos(k * Math.PI * 2))));
+    shadow(x, gy + 1, 3); L.push({ y: gy + 0.5, d: () => { g.imageSmoothingEnabled = false; g.drawImage(ICON.pancake, Math.round(x - 5), Math.round(gy - z - h / 2), 11, h); g.imageSmoothingEnabled = true; } });
+  }
   S.team.filter(t => t !== S.lead).forEach((t, i) => { // followers walk the leader's path, a fixed distance apart
     const want = (i + 1) * FOLLOW_GAP; let k = trail.length - 1, d = Math.hypot(P.x - (trail[k] || P).x, P.y - (trail[k] || P).y);
     while (k > 0 && d < want) { d += Math.hypot(trail[k].x - trail[k - 1].x, trail[k].y - trail[k - 1].y); k--; }

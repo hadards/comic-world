@@ -19,7 +19,7 @@ python -m http.server 8080   # then open http://localhost:8080
 | 0 | The kitchen | The heist, as a 4-panel comic | | |
 | 1 | Home Street | Free the neighbour's dog, dodge the bike lane | Barak | **KICK** his football at things |
 | 2 | The Park | Apple tree → baker → bread → goose → magnifying glass | Eitan | **LOOK**: paw prints, secret bones, hidden acorns |
-| 3 | The Market | Runaway apples, a cat on the cheese stall, a pigeon on the clock | Einav | **SNACK**: a mini pancake that animals can't resist |
+| 3 | The Market | Runaway apples, a cat on the cheese stall, a pigeon on the clock | Einav | **PANCAKE**: flips a pancake out of her pan a few steps ahead; animals come running for it, and it's +1 heart if you're hurt |
 | 4 | The Canals | The Crow robs the Squirrel; ducks, a broken jetty, a houseboat mast | Erez | **BUILD**: crates that bridge small gaps in the water |
 | 5 | Tech Campus | A locked gate, sprinklers, robot mowers and a delivery robot with the laptop... and the Crow again | Hadar | **HACK** gadgets with her phone |
 | 6 | The Big Oak | The whole family moves the branch; the Squirrel has babies; the final fight uses all five powers | | |

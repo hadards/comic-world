@@ -50,7 +50,8 @@ export const ICON = {
   coin: patSprite(['.XXXXX.', 'XyyyyGX', 'XywyyGX', 'XyyGyGX', 'XyyyyGX', 'XGGGGGX', '.XXXXX.'], IK),
   fish: patSprite(['...XXXXX...X', '..XsssssX.XX', '.XksssssSXsX', 'XssssssssSX.', '.XsssssssXsX', '..XSSSSSX.XX', '...XXXXX...X'], IK),
   crate: patSprite(['XXXXXXXXX', 'XbbBbBbbX', 'XbXbbbXbX', 'XBbXbXbBX', 'XbbbXbbbX', 'XBbXbXbBX', 'XbXbbbXbX', 'XbbBbBbbX', 'XXXXXXXXX'], IK),
-  pancake: patSprite(['..XXXXX..', '.XcccccX.', 'XcyccyccX', 'XbcccccbX', '.XXXXXXX.'], IK),
+  pancake: patSprite(['..XXXXXXX..', '.XccccccbX.', 'XcccyyyccbX', 'XbccyyGcbbX', '.XBbbbbbBX.', '..XXXXXXX..'], IK),
+  pan: patSprite(['X.......X......', 'XeeeeeeeX.XXXXX', 'XSSSSSSSXXnnnnX', '.XSSSSSX..XXXXX', '..XXXXX........'], IK), // Einav's frying pan from the side, handle to the right
   phone: patSprite(['XXXXX', 'XsssX', 'XswsX', 'XsssX', 'XsssX', 'XXXXX', 'XkokX', 'XXXXX'], IK),
   star: patSprite(['...X...', '..XyX..', 'XXXyXXX', 'XyyyyyX', '.XyyyX.', 'XyXXXyX', 'XX...XX'], IK),
   catpaw: patSprite(['.O.O.', 'O...O', '.OOO.', '.OOO.'], IK),
@@ -105,7 +106,6 @@ export const HAT = {
   cap: patSprite(['..XXXXX....', '.XuuuuuX...', 'XuuwuuuuX..', 'XuuuuuuuXXX', 'XXXXXXXXXXX'], IK),
   shades: patSprite(['XXXXXXXXXXX', 'XkskXXXkskX', '.XXX...XXX.'], IK),
   flower: patSprite(['.p.y.p.y.p.', 'pyppypyppyp', '.g.g.g.g.g.'], IK),
-  chef: patSprite(['.XXX.XXX.', 'XwwwXwwwX', 'XwwwwwwwX', 'XwwwwwwwX', '.XwwwwwX.', '.XwwwwwX.', '.XXXXXXX.'], IK),
   pirate: patSprite(['....XXXXX....', '..XXkkkkkXX..', '.XkkkkwkkkkX.', 'XkkkkwwwkkkkX', 'XXXXXXXXXXXXX'], IK),
   cowboy: patSprite(['....XXXXXXX....', '...XbbbbbbbX...', '...XbBBBBBbX...', 'XXXXbbbbbbbXXXX', 'XbbbbbbbbbbbbbX', '.XXXXXXXXXXXXX.'], IK),
   bunny: patSprite(['.XX...XX.', 'XwpX.XpwX', 'XwpX.XpwX', 'XwpX.XpwX', '.XwX.XwX.', '.XwX.XwX.', '..X...X..'], IK),
