@@ -34,6 +34,8 @@ A GOAL tag always names the next step. Press **HINT** (or H) and July has a thou
 - **Family treasures**: the four stolen things, as they come back.
 
 ## Off the main story
+**Go anywhere, any time.** Every way between places is open, back and forward (only the fallen branch on the path to the Big Oak waits for the whole family). A place the story has not reached yet is quiet: walk around and pick up bones, its people and scenes wait, and the GOAL points back to where the story is.
+
 Things to find whenever you like, during the story or after it (BAG > **Finds** keeps track):
 - **July's stash**: 12 things July buried around town. Look for little dirt piles (and leaf piles on stone) and press A next to one to dig.
 - **Eitan's nature notebook**: 12 critters that only show up under Eitan's magnifier. Walk up to one and Eitan writes it down, with a fun fact.

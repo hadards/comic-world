@@ -1,6 +1,7 @@
 // The story: who stands where in each place, what they say, the puzzles, the next goal, and July's thoughts.
 // Every place has build() (people and things), enter() (arrival scenes), goal() (the next step: the GOAL tag, the HINT
-// arrow and July's hint) and exit() (which ways are open), plus optional tick/look/snack/built/trails hooks.
+// arrow and July's hint) and exit() (a way that is shut), plus optional tick/look/snack/built/trails hooks.
+// Every way is open, back and forward: a place the story has not reached yet is quiet (see STARTS at the bottom).
 // Everything runs on the engine API E from game.js.
 import { E, acornCount, ACORNS_TOTAL } from './game.js';
 import * as ui from './ui.js';
@@ -11,8 +12,7 @@ import * as extras from './extras.js';
 
 export const OPENING = HEIST;
 const flag = k => E.flag(k), set = (k, v) => E.set(k, v), has = id => E.has(id), say = lines => ui.say(lines);
-const img = k => E.IMG['sprites/npc/' + k] || E.IMG[k], npc = id => E.npc(id), lead = () => E.S.lead, inTeam = id => E.S.team.includes(id);
-const block = lines => { E.cutscene(() => say(lines)); return false; }; // a way that is not open yet
+const img = k => E.IMG['sprites/npc/' + k] || E.IMG[k], npc = id => E.npc(id), lead = () => E.S.lead;
 
 /* ================= Home Street ================= */
 async function talkGrandma() {
@@ -375,10 +375,6 @@ const PLACE = {
       if (!flag('parkIntro')) return { text: 'Follow July to the park', at: { x: 756, y: 216 }, july: 'Park. To the right. Where the squirrels live.' };
       return null;
     },
-    exit(e) {
-      if (e.to === 'park' && !flag('ch1')) return block([{ who: 'barak', text: 'Wait. Which way did July even go? The neighbour across the street might have seen her.' }]);
-      return true;
-    },
   },
 
   park: {
@@ -426,14 +422,7 @@ const PLACE = {
       if (flag('metBaker')) return { text: 'Kick your ball at the apple tree', at: { x: 646, y: 196 }, july: 'Ball. Tree. Apple falls. Physics.' };
       return { text: 'Geese love food. Who has some?', at: npc('baker'), july: 'The bread man smells AMAZING.' };
     },
-    exit(e) {
-      if (e.to === 'market') {
-        if (!flag('eitanJoined')) return block([{ who: 'barak', text: "July went this way... but Eitan is stuck by the pond. I can't just leave him with a goose." }]);
-        if (!flag('lensUsed')) return block([{ who: 'eitan', text: 'Hold on, let me look for clues first. Switch to me with SWAP and press A.' }]);
-      }
-      if (e.to === 'oak' && !flag('branchMoved')) return false;
-      return true;
-    },
+    exit(e) { return e.to !== 'oak' || flag('branchMoved'); }, // the fallen branch lies across the old path to the Big Oak
     look() {
       if (flag('lensUsed')) return;
       E.cutscene(async () => {
@@ -476,7 +465,7 @@ const PLACE = {
     async enter() {
       if (flag('mIntro')) return;
       await E.cutscene(async () => {
-        set('mIntro'); E.setClock('12:00');
+        set('mIntro'); set('lensUsed'); E.setClock('12:00');
         await ui.card('Chapter 3 · 12:00', 'The Market');
         E.focus(260, 280);
         const sq = E.actor('sprites/squirrel', 384, 470, 'up'), j = E.actor('sprites/july', 384, 500, 'up');
@@ -507,10 +496,6 @@ const PLACE = {
       const left = APPLES.map(([x, y], i) => ({ x, y, i })).filter(a => !flag('mApple' + a.i)).sort((a, b) => Math.hypot(a.x - E.P.x, a.y - E.P.y) - Math.hypot(b.x - E.P.x, b.y - E.P.y));
       if (left[0] && left[0].i === 2 && !flag('pigeonsFed')) return { text: `Find the apples (${n}/6). Pigeons block the alley!`, at: left[0], july: 'Pigeons. Pancakes. Einav. Do the math.' };
       return { text: `Find the fruit seller's apples (${n}/6)`, at: left[0], july: 'Apples roll. Follow the shiny red things.' };
-    },
-    exit(e) {
-      if (e.to === 'canals' && !flag('controllerBack')) return block([{ who: 'einav', text: 'Not without my controller! It is somewhere in this market.' }]);
-      return true;
     },
     look() {
       if (!flag('einavJoined') || flag('mLook')) return;
@@ -562,10 +547,6 @@ const PLACE = {
       if (!flag('headphonesBack')) return { text: 'Grab the headphones from the jetty', at: { x: 530, y: 488 }, july: 'Wet headphones. Duck brought them. Good duck.' };
       if (!flag('tIntro')) return { text: 'Follow July south to the Tech Campus', at: { x: 384, y: 506 }, july: 'South. Over the bridge. I smell robots.' };
       return null;
-    },
-    exit(e) {
-      if (e.to === 'campus' && !flag('headphonesBack')) return block([{ who: lead(), text: inTeam('erez') ? "Not without Erez's headphones!" : "Erez is waving at us from across the water. We can't leave him!" }]);
-      return true;
     },
     tick(dt) {
       if (E.P.x > 378 && E.P.x < 422 && E.P.y > 234 && E.P.y < 272) E.sticker('island');
@@ -704,18 +685,32 @@ const PLACE = {
 };
 
 /* ================= the hooks the engine calls ================= */
-const here = () => PLACE[E.S.area] || {};
+// when the story reaches each place. Before that the place is quiet: walk around and pick things up, its people and scenes wait for the story
+const STARTS = { home: () => true, park: () => flag('ch1'), market: () => flag('eitanJoined'), canals: () => flag('controllerBack'),
+  campus: () => flag('headphonesBack'), oak: () => flag('branchMoved') };
+const quiet = (id = E.S.area) => !!STARTS[id] && !STARTS[id]();
+const here = () => quiet() ? {} : PLACE[E.S.area] || {};
 const nextPlace = () => !flag('ch1') ? 'home' : !flag('eitanJoined') ? 'park' : !flag('controllerBack') ? 'market' : !flag('headphonesBack') ? 'canals'
   : !flag('laptopStolen') ? 'campus' : !flag('branchMoved') ? 'park' : !flag('theEnd') ? 'oak' : null;
-export function build(id) { PLACE[id].build(); }
-export function enter(id) { const p = PLACE[id]; if (p.enter) p.enter(); }
+function wayTo(to) { // the exit to take from here on the shortest walk to another place
+  const from = {}, q = [E.S.area]; from[E.S.area] = null;
+  while (q.length) { const a = q.shift(); if (a === to) break; for (const x of AREAS[a].exits) if (!(x.to in from)) { from[x.to] = a; q.push(x.to); } }
+  let a = to; while (from[a] && from[a] !== E.S.area) a = from[a];
+  return E.area.exits.find(x => x.to === a);
+}
+export function build(id) { if (!quiet(id)) PLACE[id].build(); }
+export function enter(id) {
+  if (quiet(id)) return ui.toast(`Just exploring: nothing is happening here yet. The story is at ${AREAS[nextPlace()].name}.`, 4);
+  const p = PLACE[id]; if (p.enter) p.enter();
+}
 export function goal() {
   const p = here(), gl = p.goal ? p.goal() : null;
   if (gl) return gl;
   if (flag('theEnd')) return extras.goal(); // free roaming: the things still to find
   const next = nextPlace(); if (!next || next === E.S.area) return null;
-  const e = E.area.exits.find(x => x.to === next);
-  return { text: `The story goes on at ${AREAS[next].name}. Use the MAP!`, at: e ? { x: (e.rect[0] + e.rect[2]) / 2, y: (e.rect[1] + e.rect[3]) / 2 } : null, july: 'Big paper map. MAP button. Honestly, humans.' };
+  const e = wayTo(next), at = e ? { x: (e.rect[0] + e.rect[2]) / 2, y: (e.rect[1] + e.rect[3]) / 2 } : null, name = AREAS[next].name, low = name.replace(/^The /, 'the ');
+  if (quiet()) return { text: `Just exploring! The story is at ${name}`, at, july: `Wrong way, humans. Everything happens at ${low}. ...Fine. Sniff around first.` };
+  return { text: `The story goes on at ${name}. ${E.S.visited.includes(next) ? 'Walk there or use the MAP' : 'Follow the arrow'}`, at, july: E.S.visited.includes(next) ? 'Big paper map. MAP button. Honestly, humans.' : `To ${low}. Follow my nose.` };
 }
 export function exit(e) { const p = here(); return p.exit ? p.exit(e) : true; }
 export function tick(dt) { const p = here(); if (p.tick) p.tick(dt); }
