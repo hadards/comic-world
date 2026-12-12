@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* goal tag, top left under the HUD */
-#goal { position: absolute; left: 1.4%; top: 17.5%; z-index: 3; display: flex; align-items: stretch; max-width: 52%; line-height: 1.2; pointer-events: none;
+#goal { position: absolute; left: 1.4%; top: 20%; z-index: 3; display: flex; align-items: stretch; max-width: 52%; line-height: 1.2; pointer-events: none;
   font-size: max(11px, calc(var(--u) * 1.75)); filter: drop-shadow(calc(var(--u) * .3) calc(var(--u) * .3) 0 var(--ink)); }
 #goal b { font-family: var(--pixel); font-weight: 400; font-size: .62em; background: var(--gold); color: var(--ink); padding: .55em .5em .3em; border: 2px solid var(--ink); display: grid; place-items: center; }
 #goal span { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-left: 0; padding: .15em .6em; }
@@ -190,6 +190,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .port #title .big { font-size: 26px; }
 .port #title .tdog { right: 50%; transform: translateX(50%); height: 42%; bottom: -3%; animation: none; }
 .port #title .tthink { right: 8%; top: auto; bottom: 30%; font-size: 16px; }
+.port #title .tthink::before { right: auto; left: 12%; } /* upright, July stands left of the bubble, so the dots trail down-left */
+.port #title .tthink::after { right: auto; left: -2%; }
 .port #comic { display: flex; flex-direction: column; background: var(--night); }
 .port #comic .cframe { position: relative; inset: auto; flex: 0 0 auto; width: 100%; aspect-ratio: 3 / 2; border-bottom: 4px solid var(--ink); box-shadow: 0 4px 0 var(--paper); }
 .port #comic .strip { display: flex; flex-direction: column; gap: 14px; flex: 1; overflow-y: auto; padding: 22px 16px 70px; }
@@ -265,9 +267,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* July's hint: her face and a thought, top right */
 #hint { position: absolute; right: 1.6%; top: 15%; z-index: 4; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 4px; max-width: 48%; pointer-events: none; animation: hintin .4s ease-out; }
 @keyframes hintin { from { opacity: 0; transform: translateY(-10px); } }
-#hint i { flex: 0 0 auto; width: max(38px, calc(var(--u) * 6.5)); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: #ffe9a8 url("assets/portraits/july_front.webp") 50% 2% / 125% no-repeat; box-shadow: 2px 2px 0 var(--ink); }
+#hint i { flex: 0 0 auto; width: max(38px, calc(var(--u) * 6.5)); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: #ffe9a8 url("assets/portraits/faces/july.webp") center / cover no-repeat; box-shadow: 2px 2px 0 var(--ink); }
 #hint p { margin: calc(var(--u) * 1.5) 0 0; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 20px; padding: 5px 12px; font-size: max(12px, calc(var(--u) * 1.75)); font-style: italic; line-height: 1.2; box-shadow: 2px 2px 0 var(--ink); }
-.port #hint { top: 3%; }
+.port #hint { top: 8%; } /* under the score and clock */
 .end .cast { gap: 2px; }
 .port .panel { position: fixed; inset: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; } /* upright phone: panels use the whole screen */
 .panelopen #pad { display: none !important; }

@@ -20,12 +20,12 @@ export function pat(c, x, y, rows, map) {
 export function patSprite(rows, map) { const s = mk(rows[0].length, rows.length); pat(s.getContext('2d'), 0, 0, rows, map); return s; }
 
 // a pixel speech bubble on the low-res canvas, centred over x, bottom at y. It stays fully on screen
-// and its tail always sits under the bubble, leaning toward the speaker.
+// below the score row, and its tail always sits under the bubble, leaning toward the speaker.
 export function bubble(g, text, x, y, thought = false) {
-  if (x < -30 || x > W + 30) return; // the speaker is off screen
+  if (x < -30 || x > W + 30 || y < -12 || y > H + 20) return; // the speaker is off screen
   g.font = '8px "Press Start 2P"'; g.textBaseline = 'top';
   const w = Math.ceil(g.measureText(text).width) + 8;
-  const bx = clamp(Math.round(x - w / 2), 2, W - w - 2), by = clamp(Math.round(y - 18), 2, H - 22);
+  const bx = clamp(Math.round(x - w / 2), 2, W - w - 2), by = clamp(Math.round(y - 18), 16, H - 22);
   const tx = clamp(Math.round(x), bx + 3, bx + w - 4), lean = Math.sign(Math.round(x) - tx);
   R(g, bx, by, w, 14, INK); R(g, bx + 1, by + 1, w - 2, 12, '#fff');
   if (thought) { R(g, tx - 1, by + 15, 3, 2, INK); R(g, tx + 1 + lean * 2, by + 18, 2, 2, INK); }

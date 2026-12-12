@@ -41,8 +41,17 @@ let trail = [], cam = { x: 0, y: 0 }, focus = null, shake = 0, time = 0, busy = 
 let ball = null, snack = null, hackFx = 0, idle = 0, lastGoal = '', arrowT = 0;
 export const isPlaying = () => mode === 'play';
 export const inCutscene = () => busy > 0;
+const FOLLOW_GAP = 26; // pixels between family members walking in a line
 const ROW = { down: 0, left: 1, right: 2, up: 3 }, DIR = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const cell = img => ({ w: img.width / 4, h: img.height / 4 });
+const heads = new Map();
+function headOf(img) { // where the head is in the first frame: top-centre of the drawn pixels, for the HUD faces
+  if (heads.has(img)) return heads.get(img);
+  const c = cell(img), w = Math.round(c.w), h = Math.round(c.h), t = mk(w, h).getContext('2d'); t.drawImage(img, 0, 0);
+  const a = t.getImageData(0, 0, w, h).data; let top = -1, x0 = w, x1 = 0;
+  for (let y = 0; y < h && (top < 0 || y < top + 12); y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3]) { if (top < 0) top = y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  const r = { x: Math.round((x0 + x1 + 1) / 2), y: Math.max(0, top - 1) }; heads.set(img, r); return r;
+}
 const inR = (x, y, r) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
 const SHADOWED = new Set(['oak', 'birch', 'apple_tree', 'bush', 'bench', 'bike', 'car', 'bakery_cart', 'bins', 'fruit_stall', 'cheese_stall', 'fish_stall', 'flower_stall',
   'hat_stall', 'waffle_stall', 'crates', 'barrel', 'handcart', 'canal_bench', 'tech_bench', 'scooters', 'solar_tree', 'big_oak', 'stump', 'rock']);
@@ -262,7 +271,7 @@ export function update(dt) {
   move(P, input.x * sp + P.kx, input.y * sp + P.ky, dt);
   P.kx *= Math.pow(0.02, dt); P.ky *= Math.pow(0.02, dt);
   P.inv = Math.max(0, P.inv - dt); P.cool = Math.max(0, P.cool - dt); lens = Math.max(0, lens - dt); hackFx = Math.max(0, hackFx - dt);
-  if (Math.hypot(P.x - ox, P.y - oy) > 0.01) { trail.push({ x: P.x, y: P.y, dir: P.dir }); if (trail.length > 200) trail.shift(); }
+  if (Math.hypot(P.x - ox, P.y - oy) > 0.01) { trail.push({ x: P.x, y: P.y, dir: P.dir }); if (trail.length > 600) trail.shift(); }
 
   // pickups
   for (const t of treats) if (!t.got && Math.hypot(P.x - t.x, P.y - 2 - t.y) < 11) collect(t, 'treat');
@@ -491,9 +500,11 @@ function drawWorld() {
 
   const L = [];
   L.push({ y: P.y, d: () => { shadow(P.x, P.y, 7); if (P.inv && Math.floor(time * 16) % 2) return; drawFamily(S.lead, P.dir, P.anim, P.moving, P.x, P.y, !P.moving && Math.floor(time * 1.6) % 2 ? 1 : 0); } });
-  S.team.filter(t => t !== S.lead).forEach((t, i) => {
-    const k = trail.length - 1 - (i + 1) * 14, at = trail[Math.max(0, k)] || { x: P.x - 14 * (i + 1), y: P.y, dir: P.dir };
-    const moving = P.moving && k > 0;
+  S.team.filter(t => t !== S.lead).forEach((t, i) => { // followers walk the leader's path, a fixed distance apart
+    const want = (i + 1) * FOLLOW_GAP; let k = trail.length - 1, d = Math.hypot(P.x - (trail[k] || P).x, P.y - (trail[k] || P).y);
+    while (k > 0 && d < want) { d += Math.hypot(trail[k].x - trail[k - 1].x, trail[k].y - trail[k - 1].y); k--; }
+    const at = trail[k] || { x: P.x - FOLLOW_GAP * (i + 1), y: P.y, dir: P.dir };
+    const moving = P.moving && d >= want;
     L.push({ y: at.y, d: () => { shadow(at.x, at.y, 7); drawFamily(t, at.dir, P.anim + 1.5, moving, at.x, at.y); } });
   });
   for (const p of props) L.push({ y: p.y, d: () => {
@@ -566,9 +577,9 @@ function drawWorld() {
   hudText(g, String(S.score).padStart(5, '0'), 132, 6, '#ffffff');
   hudText(g, S.clock, 180, 6, '#ffb070');
   S.team.forEach((t, i) => { // team faces, leader highlighted
-    const im = IMG['sprites/' + t], c = cell(im), x = 6 + i * 20, y = 18;
-    R(g, x - 1, y - 1, 18, 18, t === S.lead ? '#ffd23f' : INK); R(g, x, y, 16, 16, '#2a2f5a');
-    g.drawImage(im, Math.round(c.w / 2 - 8), 2, 16, 16, x, y, 16, 16);
+    const im = IMG['sprites/' + t], h = headOf(im), x = 6 + i * 24, y = 18;
+    R(g, x - 1, y - 1, 22, 22, t === S.lead ? '#ffd23f' : INK); R(g, x, y, 20, 20, '#2a2f5a');
+    g.drawImage(im, h.x - 10, h.y, 20, 20, x, y, 20, 20);
   });
   if (banner > 0 && banner < 3) { // the place name, big, when you arrive
     g.globalAlpha = Math.min(1, banner, (3 - banner) * 3);
