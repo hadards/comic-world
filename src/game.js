@@ -224,7 +224,8 @@ function wet(x, y) {
 }
 function blocked(x, y, forBall) {
   const Wd = ground.width, Hd = ground.height;
-  for (const e of area.exits) { const [x0, y0, x1, y1] = e.rect; if (x >= x0 - 6 && x <= x1 + 6 && y >= y0 && y <= y1) return false; }
+  // an exit's opening reaches past the edge margins below (30 px at the top, 10 at the bottom), or walking stops a step short of it
+  for (const e of area.exits) { const [x0, y0, x1, y1] = e.rect; if (x >= x0 - 6 && x <= x1 + 6 && y >= Math.min(y0, Hd - 12) && y <= Math.max(y1, 32)) return false; }
   if (x < 8 || x > Wd - 8 || y < 30 || y > Hd - 10) return true;
   for (const r of area.walls) if (inR(x, y, r)) return true;
   if (!forBall && wet(x, y)) return true;
