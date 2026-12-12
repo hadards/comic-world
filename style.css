@@ -119,13 +119,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #title .tbg { position: absolute; inset: -3%; background: url("assets/scenes/heist1.webp") center / cover; animation: drift 24s ease-in-out infinite alternate; }
 #title .tbg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 12, 34, .9) 0%, rgba(18, 12, 34, .7) 42%, rgba(18, 12, 34, .15) 72%, rgba(18, 12, 34, 0) 100%); }
 @keyframes drift { to { transform: scale(1.06) translate(-1.5%, 1%); } }
-#title .tmain { position: absolute; left: 5%; top: 50%; transform: translateY(-50%); width: 60%; display: grid; justify-items: start; gap: calc(var(--u) * 1.8); }
+#title .tmain { position: absolute; left: 5%; top: 50%; transform: translateY(-50%); width: 60%; display: grid; grid-template-columns: 100%; justify-items: start; gap: calc(var(--u) * 1.8); }
 #title .logo { margin: 0; display: grid; justify-items: start; font-family: var(--display); font-weight: 400; letter-spacing: 2px; line-height: .92; }
 #title .l1 { font-size: max(22px, calc(var(--u) * 4.6)); color: var(--ink); background: var(--gold); border: max(2px, calc(var(--u) * .35)) solid var(--ink); padding: .05em .35em 0; transform: rotate(-5deg); box-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--ink); margin-left: .2em; }
 #title .l2 { font-size: max(40px, calc(var(--u) * 10)); color: #fff; -webkit-text-stroke: max(2px, calc(var(--u) * .35)) var(--ink); paint-order: stroke fill;
   text-shadow: calc(var(--u) * .5) calc(var(--u) * .5) 0 var(--shell), calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--ink); margin-top: calc(var(--u) * .6); }
 #title .l3 { margin: 0; font-family: var(--pixel); font-size: max(8px, calc(var(--u) * 1.35)); color: var(--gold); letter-spacing: 2px; text-shadow: 2px 2px 0 var(--ink); }
-#title .row { justify-content: flex-start; margin-top: calc(var(--u) * 1); }
+#title .row { justify-content: flex-start; margin-top: calc(var(--u) * 1); width: 100%; } /* wraps inside the left column, clear of July */
 #title .keys { margin: 0; white-space: nowrap; font-family: var(--pixel); font-size: max(6px, calc(var(--u) * .9)); color: #e6def8; line-height: 2.4; }
 #title kbd { font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-bottom-width: 3px; padding: .15em .4em; margin: 0 .25em 0 .8em; }
 #title kbd:first-child { margin-left: 0; }
@@ -274,5 +274,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #hint p { margin: calc(var(--u) * 1.5) 0 0; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 20px; padding: 5px 12px; font-size: max(12px, calc(var(--u) * 1.75)); font-style: italic; line-height: 1.2; box-shadow: 2px 2px 0 var(--ink); }
 .port #hint { top: 8%; } /* under the score and clock */
 .end .cast { gap: 2px; }
+/* saved games: over the title screen */
+#slots { z-index: 9; }
+#slotsNote { margin: 4px 0 0; }
+#slotList { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; gap: 12px; }
+.slot { display: grid; gap: 5px; }
+.slot .pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 8px 12px; box-shadow: 3px 3px 0 var(--ink); }
+.slot .pick img, .slot .pick i { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: #cfe6ff; object-fit: cover; }
+.slot .pick i { display: grid; place-items: center; font-style: normal; font-family: var(--display); font-size: 30px; color: #9a8c78; background: #fff; }
+.slot .pick b { display: block; font-family: var(--display); font-weight: 400; letter-spacing: 1px; font-size: clamp(17px, 2.6vw, 22px); }
+.slot .pick span { display: block; font-size: 14px; line-height: 1.25; color: #6b5a48; }
+.slot .pick small { font-size: 12px; color: #9a8c78; }
+.slot .pick.empty { background: #e9e1d2; border-style: dashed; box-shadow: none; }
+.slot .pick.warn { background: #ffe0d6; }
+.slot .tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.slot .tools button, #toTitle { font-family: var(--pixel); font-size: 9px; background: var(--ink); color: var(--paper); border: 0; padding: 6px 8px; }
+.slot .tools button.warn { background: var(--shell); }
+.hint.saved { margin-top: 8px; }
+.port #slots { z-index: 21; }
 .port .panel { position: fixed; inset: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; } /* upright phone: panels use the whole screen */
 .panelopen #pad { display: none !important; }

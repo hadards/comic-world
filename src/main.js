@@ -46,12 +46,16 @@ function layout() {
 }
 
 function start(fromSave) {
-  audioOn();
+  audioOn(); ui.hideTitle();
+  const fresh = game.freshState(); Object.keys(fresh).forEach(k => { game.S[k] = fresh[k]; });
   const saved = fromSave && game.loadSave();
   if (saved) Object.assign(game.S, saved);
   if (game.S.area === 'kitchen') game.playKitchen();
   else game.enterArea(game.S.area, { x: saved.x, y: saved.y, dir: saved.dir });
 }
+// slots: Continue = the last slot played; New game = the first empty slot (or pick one to start over in); Load game = the list
+const slotActs = { load: n => { game.useSlot(n); start(true); }, fresh: n => { game.useSlot(n); game.clearSave(); start(false); } };
+function newGame() { const free = game.saveSlots().find(x => !x.s); if (free) slotActs.fresh(free.n); else ui.openSlots('new', game, slotActs); }
 
 (async () => {
   layout(); addEventListener('resize', layout);
@@ -76,7 +80,8 @@ function start(fromSave) {
 
   const fresh = game.freshState();
   Object.keys(fresh).forEach(k => { game.S[k] = fresh[k]; });
-  ui.showTitle(!!game.loadSave(), () => { game.clearSave(); start(false); }, () => start(true));
+  ui.showTitle(!!game.loadSave(), newGame, () => start(true), () => ui.openSlots('load', game, slotActs));
+  addEventListener('pagehide', () => game.saveNow()); // closing the page keeps your exact spot
 
   window.julyGame = game; // handy for testing from the browser console
   let last = 0, shownHud = null, shownPanel = null;

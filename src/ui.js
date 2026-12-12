@@ -1,9 +1,9 @@
 // HTML overlays on top of the game canvas: dialogue box, comic scenes, goal tag, July's hints, sticker pop-ups, toasts,
-// chapter cards, the backpack (items, sticker album, finds, hats), the hat stall, the town map, title and ending.
+// chapter cards, the backpack (items, sticker album, finds, hats), the hat stall, the town map, saved games, title and ending.
 import { SPEAKERS, PLACES, AREAS, STICKERS, HATS, TREASURES, STASH, CRITTERS } from './data.js';
 import { ITEMS, ICON, HAT, INK, keyText } from './util.js';
 import { SFX } from './audio.js';
-import { S, acornCount, ACORNS_TOTAL, wearHat, buyHat } from './game.js';
+import { S, acornCount, ACORNS_TOTAL, wearHat, buyHat, currentSlot, saveNow } from './game.js';
 
 const $ = id => document.getElementById(id);
 const dlg = $('dlg'), dlgP = dlg.querySelector('p'), dlgB = dlg.querySelector('b'), dlgPf = dlg.querySelector('.pf');
@@ -159,8 +159,8 @@ function icon(key, canvas = ICON[key]) { if (!urls[key]) { const c = document.cr
 const hatSrc = id => icon('hat:' + id, HAT[id]);
 const stickerSrc = st => st.src ? 'assets/' + st.src + '.png' : icon(st.ic);
 const NAMES = { barak: 'Barak', eitan: 'Eitan', einav: 'Einav', erez: 'Erez', hadar: 'Hadar' };
-export const panelOpen = () => !$('bag').hidden || !$('map').hidden || !$('shop').hidden || !$('ending').hidden || !$('title').hidden;
-export function closePanels() { $('bag').hidden = true; $('map').hidden = true; $('shop').hidden = true; }
+export const panelOpen = () => !$('bag').hidden || !$('map').hidden || !$('shop').hidden || !$('ending').hidden || !$('title').hidden || !$('slots').hidden;
+export function closePanels() { $('bag').hidden = true; $('map').hidden = true; $('shop').hidden = true; $('slots').hidden = true; }
 
 let bagTab = 'items';
 export function openBag(tab = bagTab) {
@@ -177,7 +177,9 @@ export function openBag(tab = bagTab) {
         <li><img alt="" src="${icon('acorn')}"><b>${acornCount()} / ${ACORNS_TOTAL}</b><span>golden acorns</span></li>
         <li><img alt="" src="${icon('paw')}"><b>${secrets}</b><span>secret bones</span></li></ul>
       <h3>In the backpack</h3><ul class="items">${inv}</ul>
-      <p class="hint">Items get used by themselves when you talk to the right person.${S.team.length > 1 ? ' SWAP changes who you play: everyone has a power.' : ''}</p>`;
+      <p class="hint">Items get used by themselves when you talk to the right person.${S.team.length > 1 ? ' SWAP changes who you play: everyone has a power.' : ''}</p>
+      <p class="hint saved">Your game saves by itself in slot ${currentSlot()}, on this device. <button type="button" id="toTitle">Change saved game</button></p>`;
+    $('toTitle').addEventListener('pointerdown', e => { e.preventDefault(); saveNow(); location.reload(); }); // back to the title, where Load game lists the slots
   } else if (tab === 'finds') { // July's stash and Eitan's nature notebook, from extras.js
     const card = (got, ic, name, text, area) => got ? `<li><img alt="" src="${icon(ic)}"><b>${name}</b><span>${text}</span></li>` : `<li class="off"><i>?</i><b>???</b><span>Somewhere at ${AREAS[area].name}</span></li>`;
     const has = k => !!S.flags[k], ns = STASH.filter(s => has('stash_' + s.id)).length, nc = CRITTERS.filter(c => has('note_' + c.id)).length;
@@ -254,13 +256,57 @@ function drawTownMap(g, W, H, state) {
   disc(132, 184, 14, INK); disc(132, 184, 13, '#2a6a28'); disc(128, 180, 7, '#3f8f3a'); Rr(130, 192, 4, 6, '#6a4422'); // the big oak
 }
 
-/* ---------- title + ending ---------- */
-export function showTitle(hasSave, onNew, onContinue) {
-  const t = $('title'); t.hidden = false;
-  $('tContinue').hidden = !hasSave;
-  const go = (f) => e => { e.preventDefault(); e.stopPropagation(); t.hidden = true; f(); };
-  $('tNew').onpointerdown = go(onNew); $('tContinue').onpointerdown = go(onContinue);
+/* ---------- saved games: three slots on this device, plus a backup file to move a game to another device ---------- */
+// mode 'load': tap a save to play it (an empty slot starts a new game); mode 'new': every slot is full, pick one to start over in
+let armed = null; // the button waiting for a second tap (erase / start over)
+export function openSlots(mode, g, act) {
+  const el = $('slots'), list = $('slotList'), note = $('slotsNote'), when = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  el.querySelector('h2').textContent = mode === 'new' ? 'Pick a slot' : 'Saved games';
+  const draw = msg => {
+    note.textContent = msg || (mode === 'new' ? 'All three slots are full. Tap one twice to start a new game there (that save is erased).' : 'Tap a game to keep playing. Every slot saves by itself, on this device.');
+    list.innerHTML = g.saveSlots().map(({ n, s }) => {
+      if (!s) return `<li class="slot"><button type="button" class="pick empty" data-pick="${n}"><i>+</i><div><b>Slot ${n} · empty</b><span>Tap to start a new game here</span></div></button>
+        <div class="tools"><button type="button" data-in="${n}">Load file</button></div></li>`;
+      const sp = SPEAKERS[s.lead] || SPEAKERS.barak, place = AREAS[s.area] ? AREAS[s.area].name : 'The kitchen', mins = Math.floor((s.time || 0) / 60);
+      const acorns = Object.values(s.got || {}).reduce((k, a) => k + a.filter(i => i >= 200 && i < 300).length, 0), wipe = mode === 'new' && armed === 'pick' + n;
+      return `<li class="slot"><button type="button" class="pick${wipe ? ' warn' : ''}" data-pick="${n}"><img alt="" src="${sp.img}"><div><b>Slot ${n} · ${place}</b>
+        <span>${wipe ? 'Tap again to erase this game and start over' : `${NAMES[s.lead] || 'Barak'} leads · ${s.team.length} in the team · ${acorns} / ${ACORNS_TOTAL} acorns · ${s.stickers.length} stickers · ${mins} min`}</span>
+        <small>${s.flags && s.flags.theEnd ? 'Finished! ' : ''}${s.saved ? 'Saved ' + when(s.saved) : ''}</small></div></button>
+        <div class="tools"><button type="button" data-out="${n}">Save file</button><button type="button" data-in="${n}">Load file</button><button type="button" data-del="${n}"${armed === 'del' + n ? ' class="warn"' : ''}>${armed === 'del' + n ? 'Sure? Tap again' : 'Erase'}</button></div></li>`;
+    }).join('');
+    const on = (sel, f) => list.querySelectorAll(sel).forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); f(b); }));
+    on('[data-pick]', b => {
+      const n = +b.dataset.pick, has = !!g.loadSave(n);
+      if (has && mode === 'new' && armed !== 'pick' + n) { armed = 'pick' + n; SFX.blip(); return draw(); }
+      armed = null; el.hidden = true; if (has && mode === 'load') act.load(n); else act.fresh(n);
+    });
+    on('[data-del]', b => {
+      const n = +b.dataset.del;
+      if (armed !== 'del' + n) { armed = 'del' + n; SFX.blip(); return draw(); }
+      armed = null; g.clearSave(n); draw(`Slot ${n} erased.`);
+    });
+    on('[data-out]', b => { // a backup file, saved to the device's downloads
+      const n = +b.dataset.out, a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([g.saveText(n)], { type: 'application/json' })); a.download = `julys-great-escape-slot${n}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      draw(`Slot ${n} saved as a file. Open it with Load file on another phone or computer.`);
+    });
+    on('[data-in]', b => {
+      const n = +b.dataset.in, f = $('slotFile'); f.value = '';
+      f.onchange = () => { const file = f.files[0]; if (file) file.text().then(t => draw(g.importSave(n, t) ? `Loaded into slot ${n}!` : "That file is not a saved game from July's Great Escape.")); };
+      f.click();
+    });
+  };
+  armed = null; draw(); el.hidden = false;
 }
+
+/* ---------- title + ending ---------- */
+export function showTitle(hasSave, onNew, onContinue, onLoad) {
+  $('title').hidden = false; $('tContinue').hidden = !hasSave;
+  const go = f => e => { e.preventDefault(); e.stopPropagation(); f(); };
+  $('tNew').onpointerdown = go(onNew); $('tContinue').onpointerdown = go(onContinue); $('tLoad').onpointerdown = go(onLoad);
+}
+export const hideTitle = () => { $('title').hidden = true; };
 export function showEnding(stats, onKeep, onNew) {
   const e = $('ending'); e.hidden = false; SFX.join();
   $('eStats').innerHTML = stats.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');

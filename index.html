@@ -47,6 +47,12 @@
       <header><h2>Town map</h2><button type="button" class="close" aria-label="Close">✕</button></header>
       <div class="mapbox"><canvas id="mapCv" width="320" height="200"></canvas><div id="mapPins"></div></div>
     </section>
+    <section id="slots" class="panel" hidden>
+      <header><h2>Saved games</h2><button type="button" class="close" aria-label="Close">✕</button></header>
+      <p id="slotsNote" class="hint"></p>
+      <ul id="slotList"></ul>
+      <input type="file" id="slotFile" accept=".json,application/json" hidden>
+    </section>
     <section id="ending" class="panel end" hidden>
       <h2>The End</h2>
       <p class="sub">July caught the Squirrel... and the whole family made a new friend.</p>
@@ -64,7 +70,7 @@
       <div class="tmain">
         <h1 class="logo"><span class="l1">July's</span><span class="l2">Great Escape</span></h1>
         <p class="l3">THE SQUIRREL HEIST</p>
-        <div class="row"><button type="button" id="tContinue" class="big">Continue</button><button type="button" id="tNew" class="big">New game</button></div>
+        <div class="row"><button type="button" id="tContinue" class="big">Continue</button><button type="button" id="tNew" class="big">New game</button><button type="button" id="tLoad" class="big alt">Load game</button></div>
         <p class="keys"><kbd>←↑↓→</kbd> move <kbd>Space</kbd> talk / power <kbd>Shift</kbd> run <kbd>Tab</kbd> swap <kbd>I</kbd> bag <kbd>M</kbd> map <kbd>H</kbd> hint</p>
       </div>
       <img class="tdog" src="assets/portraits/july_front.webp" alt="July the dog">

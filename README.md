@@ -42,7 +42,12 @@ Things to find whenever you like, during the story or after it (BAG > **Finds** 
 - **Hadar's hacks**: a water show from the park fountain, and the family's faces on the campus ad screen.
 - **Day and night**: after the ending the clock keeps running. At night the town turns blue, the lamps glow, fireflies come out and an owl sits in the park. The GOAL tag then lists what's still left to find.
 
-Progress saves in the browser.
+## Saving
+The game saves by itself in the browser, on the device you play on (localStorage). There is no server, so it works as plain static files on GitHub Pages.
+- **Three save slots**, so everyone in the family can have their own game. On the title screen, **Continue** picks up the last game played, **New game** uses the first empty slot (or lets you pick one to start over in), and **Load game** lists all three with who leads, where you are, acorns, stickers and playing time.
+- **Save file / Load file** in the Load game list: download a slot as a small file and open it on another phone or computer to carry on there.
+- In the backpack, **Change saved game** goes back to the title to switch slots.
+- Clearing the browser's data for the site erases its saves, so keep a save file if a game matters.
 
 ## Code
 | File | What it does |

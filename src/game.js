@@ -19,16 +19,31 @@ export function freshState() {
   return { area: 'kitchen', x: 0, y: 0, team: ['barak'], lead: 'barak', inv: [], flags: {}, got: {}, visited: [], hearts: 3, score: 0, time: 0,
     bones: 0, stickers: [], hats: [], wear: {}, built: {}, treasures: [], clock: '09:00' };
 }
-const SAVE_KEY = 'julys-great-escape-v1';
-export function loadSave() {
+// saves live in the browser (localStorage), in three slots so everyone can have their own game; no server needed
+const SLOTS = [1, 2, 3], slotKey = n => 'julys-great-escape-slot' + n, LAST_KEY = 'julys-great-escape-last', OLD_KEY = 'julys-great-escape-v1';
+const store = { // private mode or blocked storage: the game still plays, it just cannot save
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del: k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+};
+if (store.get(OLD_KEY)) { if (!store.get(slotKey(1))) store.set(slotKey(1), store.get(OLD_KEY)); if (store.get(slotKey(1))) store.del(OLD_KEY); } // the old single save becomes slot 1
+let slot = Number(store.get(LAST_KEY)) || 1;
+function parse(raw) {
   try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s || !s.area) return null;
+    const s = JSON.parse(raw); if (!s || typeof s !== 'object' || !s.area) return null;
     if (s.bones === undefined) s.bones = Object.values(s.got || {}).reduce((n, a) => n + a.filter(i => i < 100).length, 0); // saves from before bones were money
     return { ...freshState(), ...s };
   } catch (e) { return null; }
 }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...S, x: P.x, y: P.y, dir: P.dir })); } catch (e) { /* private mode: no saving */ } }
-export function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+export const currentSlot = () => slot;
+export function useSlot(n) { slot = n; store.set(LAST_KEY, String(n)); }
+export function loadSave(n = slot) { return parse(store.get(slotKey(n))); }
+function save() { store.set(slotKey(slot), JSON.stringify({ ...S, x: P.x, y: P.y, dir: P.dir, saved: Date.now() })); }
+export function saveNow() { if (mode === 'play' && !busy) save(); } // leaving the page keeps the spot you were standing on
+export function clearSave(n = slot) { store.del(slotKey(n)); }
+export const saveSlots = () => SLOTS.map(n => ({ n, s: loadSave(n) }));
+export const saveText = n => store.get(slotKey(n)); // for a backup file
+export function importSave(n, text) { const s = parse(text); return !!s && store.set(slotKey(n), JSON.stringify(s)); }
 const flag = k => !!S.flags[k];
 const set = (k, v = true) => { S.flags[k] = v; save(); };
 const count = (lo, hi) => Object.values(S.got).reduce((n, a) => n + a.filter(i => i >= lo && i < hi).length, 0);
